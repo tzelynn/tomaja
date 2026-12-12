@@ -5,12 +5,12 @@
   import { readingOf } from '../../../shared/content-types';
   import type { ItemState } from '../../../shared/sync-types';
   import { prefetch, canPlay } from '../../audio/play';
+  import { playComplete } from '../../audio/sfx';
   import { makeQuestion, type Question } from '../../engine/exercises';
   import type { AnswerResult } from '../../engine/grading';
-  import { Lesson } from '../../engine/queue';
+  import { Lesson, lessonWarmups } from '../../engine/queue';
   import { applyAnswer, totalTomatoes, varieties } from '../../engine/rewards';
   import { newlyUnlocked, nextPacket } from '../../engine/unlocks';
-  import { nextAction } from '../../engine/queue';
   import type { Progress } from '../../engine/progress';
   import { app } from '../../store/progress.svelte';
   import type { Mood } from '../art/Toma.svelte';
@@ -38,8 +38,9 @@
       nothing = true;
       return;
     }
-    prefetch(packet.items.map((id) => app.item(id)).filter((i) => !!i).map((i) => readingOf(i!)));
-    lesson = new Lesson(packet.items, rng);
+    const warmups = lessonWarmups(app.content, app.progress, packet.items, rng);
+    prefetch([...packet.items, ...warmups].map((id) => app.item(id)).filter((i) => !!i).map((i) => readingOf(i!)));
+    lesson = new Lesson(packet.items, rng, warmups);
     summary = null;
     mood = 'idle';
     makeCurrent();
@@ -49,7 +50,12 @@
     const step = lesson?.current;
     question =
       step?.type === 'question'
-        ? makeQuestion(app.content, app.progress, step.id, { rng, canListen: canPlay, easy: true })
+        ? makeQuestion(app.content, app.progress, step.id, {
+            rng,
+            canListen: canPlay,
+            // Older plants are asked at their own stage; new ones by the rung they have reached.
+            level: step.warmup ? undefined : step.level,
+          })
         : null;
     tick++;
   }
@@ -95,6 +101,7 @@
         .map((v) => v.id),
     };
     mood = 'happy';
+    playComplete();
     tick++;
   }
 
@@ -106,7 +113,12 @@
     tick;
     return lesson?.progress ?? 0;
   });
-  const canPlantMore = $derived((app.version, summary && nextAction(app.content, app.progress, app.sched, new Date()).kind === 'plant'));
+  const streak = $derived.by(() => {
+    tick;
+    return lesson?.streak ?? 0;
+  });
+  // No daily limit: another packet is offered whenever there is one.
+  const canPlantMore = $derived((app.version, !!summary && !!nextPacket(app.content, app.progress)));
   const label = (id: ItemId) => {
     const it = app.item(id);
     if (!it) return id;
@@ -114,7 +126,7 @@
   };
 </script>
 
-<SessionShell progress={summary ? 1 : lessonProgress} {mood} label="Lesson progress">
+<SessionShell progress={summary ? 1 : lessonProgress} {mood} label="Lesson progress" streak={summary ? 0 : streak}>
   {#if nothing}
     <div class="center">
       <Toma mood="sleepy" size={120} />
@@ -123,7 +135,10 @@
     </div>
   {:else if summary}
     <div class="summary">
-      <h1>Seeds planted!</h1>
+      <div class="hero-win">
+        <Toma mood="happy" size={88} />
+        <h1>Seeds planted!</h1>
+      </div>
       <ul class="planted" aria-label="Planted">
         {#each summary.planted as id, i}
           <li style:animation-delay="{i * 0.08}s"><Plant stage="sprout" size={48} /><span lang="ja">{label(id)}</span></li>
@@ -165,12 +180,15 @@
     </div>
   {:else if lesson?.current}
     {#key tick}
-      {#if lesson.current.type === 'intro'}
-        {@const item = app.item(lesson.current.id)}
-        {#if item}<IntroCard {item} again={lesson.current.again} onnext={nextIntro} />{/if}
-      {:else if question}
-        <QuestionView {question} {onanswer} {oncontinue} />
-      {/if}
+      <div class="step">
+        {#if lesson.current.type === 'intro'}
+          {@const item = app.item(lesson.current.id)}
+          {#if item}<IntroCard {item} again={lesson.current.again} onnext={nextIntro} />{/if}
+        {:else if question}
+          {#if lesson.current.warmup}<p class="warmup">From your garden</p>{/if}
+          <QuestionView {question} {streak} {onanswer} {oncontinue} />
+        {/if}
+      </div>
     {/key}
   {:else}
     <p class="center muted">Opening the seed packet…</p>
@@ -178,6 +196,21 @@
 </SessionShell>
 
 <style>
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    animation: stepIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .warmup {
+    text-align: center;
+    font-size: var(--text-s);
+    font-weight: 800;
+    color: var(--leaf-strong);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-2);
+  }
   .center {
     display: grid;
     gap: var(--space-4);
@@ -186,9 +219,17 @@
     padding-top: var(--space-7);
   }
   .summary {
-    display: grid;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
     text-align: center;
+    animation: stepIn 0.32s var(--spring);
+  }
+  .hero-win {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
   }
   h1 {
     font-size: var(--text-xl);
@@ -199,8 +240,12 @@
   }
   .planted {
     list-style: none;
-    padding: 0;
+    padding: var(--space-3);
     margin: 0;
+    background: var(--white);
+    border: 2px solid var(--cream-deep);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -226,11 +271,13 @@
     justify-items: center;
     gap: var(--space-2);
     background: var(--sun-soft);
+    border: 2px solid #f5dfa0;
     padding: var(--space-4);
     border-radius: var(--radius-m);
   }
   .unlocked {
     background: var(--white);
+    border: 2px solid var(--cream-deep);
     border-radius: var(--radius-m);
     padding: var(--space-4);
     text-align: left;
@@ -252,8 +299,16 @@
     font-size: var(--text-l);
   }
   .actions {
+    margin-top: auto;
     display: grid;
     gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+  @keyframes stepIn {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
   }
   @keyframes pop {
     from {

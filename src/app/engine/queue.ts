@@ -1,15 +1,11 @@
 import type { ItemId } from '../../shared/content-types';
 import type { ContentDb } from './content';
-import { newItemsToday, reviewsToday, type Progress } from './progress';
+import { isLearned, type Progress } from './progress';
 import { shuffle, type Rng } from './rng';
 import type { Scheduler } from './scheduler';
 import { nextPacket, type NextPacket } from './unlocks';
 
 export const REVIEW_SESSION_MAX = 20;
-/** New seeds are offered next to watering only when few plants are thirsty. */
-export const PLANT_WITH_DUE_MAX = 5;
-/** After this many waterings in a day, no new seeds: "that's plenty for today" (plan §11). */
-export const PLENTY_REVIEWS = 20;
 
 export function dueItems(p: Progress, sched: Scheduler, now: Date, known?: (id: ItemId) => boolean): ItemId[] {
   const due: { id: ItemId; at: number }[] = [];
@@ -24,16 +20,34 @@ export function dueItems(p: Progress, sched: Scheduler, now: Date, known?: (id: 
 export type Action =
   | { kind: 'water'; due: number; canPlant: NextPacket | null }
   | { kind: 'plant'; packet: NextPacket }
-  | { kind: 'rest'; reason: 'limit' | 'done' };
+  | { kind: 'rest'; reason: 'done' };
 
-/** The home button (spec §7.1): reviews first, then new seeds within the daily limit, else rest. */
+/**
+ * The home button (spec §7.1): thirsty plants first, but new seeds are never rationed:
+ * there is no daily limit, so a learner can keep planting as long as they like.
+ */
 export function nextAction(db: ContentDb, p: Progress, sched: Scheduler, now: Date): Action {
   const due = dueItems(p, sched, now, (id) => db.entries.has(id)).length;
-  const underLimit = newItemsToday(p, now) < p.settings.newPerDay && reviewsToday(p, now) < PLENTY_REVIEWS;
-  const packet = underLimit ? nextPacket(db, p) : null;
-  if (due > 0) return { kind: 'water', due, canPlant: due <= PLANT_WITH_DUE_MAX ? packet : null };
+  const packet = nextPacket(db, p);
+  if (due > 0) return { kind: 'water', due, canPlant: packet };
   if (packet) return { kind: 'plant', packet };
-  return { kind: 'rest', reason: nextPacket(db, p) ? 'limit' : 'done' };
+  return { kind: 'rest', reason: 'done' };
+}
+
+/**
+ * Older plants mixed into a lesson: look-alikes of the new items first (so they are told apart
+ * side by side), then other learned items of the same kind.
+ */
+export function lessonWarmups(db: ContentDb, p: Progress, items: ItemId[], rng: Rng, n = 3): ItemId[] {
+  const out: ItemId[] = [];
+  const add = (id: ItemId) => {
+    if (out.length < n && !out.includes(id) && !items.includes(id) && isLearned(p, id) && db.items.has(id)) out.push(id);
+  };
+  for (const id of items) for (const c of shuffle([...(db.confusablesOf.get(id) ?? [])], rng)) add(c);
+  const kinds = new Set(items.map((id) => db.entries.get(id)?.kind));
+  const learned = [...p.items.keys()].filter((id) => kinds.has(db.entries.get(id)?.kind));
+  for (const id of shuffle(learned, rng)) add(id);
+  return out;
 }
 
 /**
@@ -74,35 +88,50 @@ export function arrangeMixed(db: ContentDb, ids: ItemId[], rng: Rng): ItemId[] {
 
 export type LessonStep =
   | { type: 'intro'; id: ItemId; again?: boolean }
-  | { type: 'question'; id: ItemId; phase: 'check' | 'quiz' };
+  /** `level` picks the exercise (see ladderQuestion); `warmup` steps practise an older plant. */
+  | { type: 'question'; id: ItemId; level: number; warmup?: boolean };
 
-export const CORRECT_TO_FINISH = 2;
-const REQUEUE_GAP = 3;
+/** Rungs an item climbs in a lesson: recognise → reverse/listen → produce. */
+export const MASTERY = 3;
+/** New items are introduced one at a time, never more than this many still being learned. */
+export const MAX_ACTIVE = 3;
+/** Steps until an item comes back after a correct answer at each rung (expanding practice). */
+const GAPS = [2, 3, 5];
+const WRONG_GAP = 2;
+
+interface Slot {
+  level: number;
+  due: number;
+}
 
 /**
- * Planting (plan §6.4): introduce + check each item; a mixed mini quiz after items 3 and 5;
- * then a final mixed quiz that repeats until every item has two correct quiz answers.
- * A wrong answer re-shows the introduction and re-queues the item three places later.
+ * Planting (a lesson). Instead of showing every card and then repeating them, each item:
+ *  - is introduced, then checked straight away;
+ *  - climbs a ladder of harder exercises (recognise → recall the other way → produce);
+ *  - comes back after growing gaps, interleaved with the others and with a few older plants;
+ *  - drops a rung on a mistake (and gets its introduction again after two).
+ * The lesson ends when every item has reached the top of its ladder.
  */
 export class Lesson {
   readonly items: ItemId[];
-  private queue: LessonStep[] = [];
-  readonly quizCorrect = new Map<ItemId, number>();
   readonly mistakes = new Map<ItemId, number>();
-  private rng: Rng;
+  private slots = new Map<ItemId, Slot>();
+  private waiting: ItemId[];
+  private warmups: ItemId[];
+  private pending: LessonStep[] = [];
+  private retried = new Set<ItemId>();
+  private warmupsDone = 0;
+  private step = 0;
   current: LessonStep | null = null;
-  stepsDone = 0;
+  /** Correct answers in a row, for a little encouragement. */
+  streak = 0;
+  private totalSteps: number;
 
-  constructor(items: ItemId[], rng: Rng) {
+  constructor(items: ItemId[], rng: Rng, warmups: ItemId[] = []) {
     this.items = items;
-    this.rng = rng;
-    items.forEach((id, i) => {
-      this.queue.push({ type: 'intro', id }, { type: 'question', id, phase: 'check' });
-      if ((i === 2 || i === 4) && i < items.length - 1) {
-        for (const q of shuffle(items.slice(0, i + 1), rng)) this.queue.push({ type: 'question', id: q, phase: 'quiz' });
-      }
-    });
-    for (const id of items) this.quizCorrect.set(id, 0);
+    this.waiting = [...items];
+    this.warmups = shuffle(warmups, rng);
+    this.totalSteps = items.length * (1 + MASTERY) + warmups.length;
     this.advance();
   }
 
@@ -110,46 +139,87 @@ export class Lesson {
     return this.current === null;
   }
 
+  /** Rung reached so far, for tests and the summary. */
+  level(id: ItemId): number {
+    return this.slots.get(id)?.level ?? 0;
+  }
+
   /** Rough progress 0..1 for the progress bar. */
   get progress(): number {
-    const need = this.items.length * CORRECT_TO_FINISH;
-    let have = 0;
-    for (const n of this.quizCorrect.values()) have += Math.min(n, CORRECT_TO_FINISH);
-    const intro = this.items.length * 2;
-    return Math.min(1, (Math.min(this.stepsDone, intro) + have) / (intro + need));
+    let have = this.items.length - this.waiting.length; // introductions
+    for (const s of this.slots.values()) have += Math.min(s.level, MASTERY);
+    have += this.warmupsDone;
+    return Math.min(1, have / this.totalSteps);
   }
 
   /** Moves on after an intro card. */
   next(): void {
-    this.stepsDone++;
+    const step = this.current;
+    if (step?.type === 'intro') this.pending.unshift({ type: 'question', id: step.id, level: this.level(step.id) });
+    this.step++;
     this.advance();
   }
 
   answer(correct: boolean): void {
     const step = this.current;
     if (!step || step.type !== 'question') throw new Error('not a question');
-    this.stepsDone++;
-    if (step.phase === 'quiz' && correct) this.quizCorrect.set(step.id, (this.quizCorrect.get(step.id) ?? 0) + 1);
-    if (!correct) {
-      this.mistakes.set(step.id, (this.mistakes.get(step.id) ?? 0) + 1);
-      const at = Math.min(REQUEUE_GAP, this.queue.length);
-      this.queue.splice(at, 0, { type: 'question', id: step.id, phase: 'quiz' });
-      this.queue.unshift({ type: 'intro', id: step.id, again: true });
+    this.step++;
+    this.streak = correct ? this.streak + 1 : 0;
+    if (step.warmup) {
+      this.warmupsDone++;
+      // An older plant that was missed comes back once, later on.
+      if (!correct && !this.retried.has(step.id)) {
+        this.retried.add(step.id);
+        this.warmups.push(step.id);
+        this.totalSteps++;
+      }
+      this.advance();
+      return;
+    }
+    const slot = this.slots.get(step.id)!;
+    if (correct) {
+      slot.level++;
+      slot.due = this.step + (GAPS[slot.level - 1] ?? GAPS[GAPS.length - 1]);
+    } else {
+      const n = (this.mistakes.get(step.id) ?? 0) + 1;
+      this.mistakes.set(step.id, n);
+      slot.level = Math.max(0, slot.level - 1);
+      slot.due = this.step + WRONG_GAP;
+      if (n % 2 === 0) this.pending.push({ type: 'intro', id: step.id, again: true });
     }
     this.advance();
   }
 
+  private active(): ItemId[] {
+    return [...this.slots].filter(([, s]) => s.level < MASTERY).map(([id]) => id);
+  }
+
   private advance(): void {
-    if (!this.queue.length) {
-      const remaining = this.items.filter((id) => (this.quizCorrect.get(id) ?? 0) < CORRECT_TO_FINISH);
-      if (remaining.length) {
-        let order = shuffle(remaining, this.rng);
-        // Avoid asking the same item twice in a row when there is a choice.
-        if (order.length > 1 && this.current?.id === order[0]) order = [...order.slice(1), order[0]];
-        this.queue.push(...order.map((id) => ({ type: 'question' as const, id, phase: 'quiz' as const })));
-      }
+    const prev = this.current?.id;
+    this.current = this.pending.shift() ?? this.choose(prev);
+  }
+
+  private choose(prev: ItemId | undefined): LessonStep | null {
+    const active = this.active();
+    const ask = (id: ItemId): LessonStep => ({ type: 'question', id, level: this.slots.get(id)!.level });
+    const byDue = (ids: ItemId[]) =>
+      [...ids].sort((a, b) => this.slots.get(a)!.due - this.slots.get(b)!.due).filter((id) => id !== prev || ids.length === 1);
+
+    // 1. Something is due again: practise it.
+    const due = byDue(active.filter((id) => this.slots.get(id)!.due <= this.step));
+    if (due.length && (active.length >= MAX_ACTIVE || !this.waiting.length)) return ask(due[0]);
+    // 2. Room for a new item: introduce it.
+    if (this.waiting.length && active.length < MAX_ACTIVE) {
+      const id = this.waiting.shift()!;
+      this.slots.set(id, { level: 0, due: this.step + 1 });
+      return { type: 'intro', id };
     }
-    this.current = this.queue.shift() ?? null;
+    if (due.length) return ask(due[0]);
+    // 3. Nothing due yet: an older plant fills the gap (interleaving), else pull the soonest forward.
+    if (this.warmups.length) return { type: 'question', id: this.warmups.shift()!, level: -1, warmup: true };
+    const soon = byDue(active);
+    if (soon.length) return ask(soon[0]);
+    return null;
   }
 }
 

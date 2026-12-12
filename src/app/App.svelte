@@ -1,5 +1,7 @@
 <script lang="ts">
   import { app } from './store/progress.svelte';
+  import { setAudioEnabled } from './audio/play';
+  import { setSfxEnabled } from './audio/sfx';
   import { router } from './ui/router.svelte';
   import TabBar from './ui/components/TabBar.svelte';
   import Toma from './ui/art/Toma.svelte';
@@ -12,6 +14,11 @@
   import UpdatePrompt from './ui/components/UpdatePrompt.svelte';
 
   const session = $derived(router.route === 'plant' || router.route === 'water');
+
+  $effect(() => {
+    setAudioEnabled(app.settings.audio);
+    setSfxEnabled(app.settings.sfx !== false);
+  });
 </script>
 
 {#if app.loadError}

@@ -60,7 +60,6 @@
     if (firstRun) return 'Hello! I’m Toma. Shall we plant your first seeds?';
     if (action.kind === 'water') return action.due === 1 ? 'One plant looks thirsty.' : `${action.due} plants look thirsty.`;
     if (action.kind === 'plant') return 'New seeds are ready to plant.';
-    if (action.reason === 'limit') return 'All watered. That’s plenty for today. See you tomorrow!';
     return 'Every seed is planted. Keep watering and watch them ripen.';
   });
 

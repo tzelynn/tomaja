@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import type { ItemId } from '../../../shared/content-types';
   import { canPlay } from '../../audio/play';
+  import { playComplete } from '../../audio/sfx';
   import { makeQuestion, type Question } from '../../engine/exercises';
   import { rate, type AnswerResult } from '../../engine/grading';
   import { Review, reviewSession } from '../../engine/queue';
@@ -22,6 +23,7 @@
   let question = $state.raw<Question | null>(null);
   let tick = $state(0);
   let mood = $state<Mood>('idle');
+  let streak = $state(0);
   let earned = $state(0);
   let grew = $state<{ id: ItemId; stage: Stage }[]>([]);
   let ripened = $state(0);
@@ -37,6 +39,7 @@
       return;
     }
     review = new Review(ids);
+    streak = 0;
     makeCurrent();
   }
 
@@ -49,6 +52,7 @@
   async function oncontinue(r: AnswerResult) {
     const cur = review!.current!;
     const scheduled = review!.answer(r.correct);
+    streak = r.correct ? streak + 1 : 0;
     mood = 'idle';
     if (scheduled) {
       // Each answer is saved straight away, so leaving early keeps what was answered.
@@ -62,6 +66,7 @@
     if (review!.done) {
       finished = true;
       mood = 'happy';
+      playComplete();
     } else makeCurrent();
   }
 
@@ -80,7 +85,7 @@
   };
 </script>
 
-<SessionShell progress={finished ? 1 : reviewProgress} {mood} label="Watering progress">
+<SessionShell progress={finished ? 1 : reviewProgress} {mood} label="Watering progress" streak={finished ? 0 : streak}>
   {#if empty}
     <div class="center">
       <Toma mood="happy" size={120} />
@@ -89,8 +94,11 @@
     </div>
   {:else if finished}
     <div class="summary">
-      <h1>All watered!</h1>
-      <p class="muted">{correctCount} of {review?.items.length} remembered</p>
+      <div class="hero-win">
+        <Toma mood="happy" size={88} />
+        <h1>All watered!</h1>
+        <p class="muted">{correctCount} of {review?.items.length} remembered</p>
+      </div>
       <p class="tomatoes"><span class="num">+{earned}</span> tomatoes · {totalTomatoes(app.progress)} in total</p>
       {#if ripened}<p class="ripe">{ripened} plant{ripened > 1 ? 's' : ''} ripened! +5 each</p>{/if}
       {#if grew.length}
@@ -106,12 +114,16 @@
       {:else}
         <p class="muted">Roots are getting stronger. Growth shows over the next days.</p>
       {/if}
-      <Button wide onclick={() => go('garden')}>Back to the garden</Button>
+      <div class="actions">
+        <Button wide onclick={() => go('garden')}>Back to the garden</Button>
+      </div>
     </div>
   {:else if question}
     {#key tick}
-      {#if review?.current?.retry}<p class="practice">One more try — just for practice</p>{/if}
-      <QuestionView {question} onanswer={(c) => (mood = c ? 'happy' : 'oops')} {oncontinue} />
+      <div class="step">
+        {#if review?.current?.retry}<p class="practice">One more try — just for practice</p>{/if}
+        <QuestionView {question} {streak} onanswer={(c) => (mood = c ? 'happy' : 'oops')} {oncontinue} />
+      </div>
     {/key}
   {:else}
     <p class="center muted">Filling the watering can…</p>
@@ -119,6 +131,12 @@
 </SessionShell>
 
 <style>
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    animation: stepIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .center {
     display: grid;
     gap: var(--space-4);
@@ -127,9 +145,17 @@
     padding-top: var(--space-7);
   }
   .summary {
-    display: grid;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
     text-align: center;
+    animation: stepIn 0.32s var(--spring);
+  }
+  .hero-win {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
   }
   h1 {
     font-size: var(--text-xl);
@@ -148,14 +174,19 @@
   }
   .ripe {
     background: var(--sun-soft);
-    border-radius: var(--radius-s);
-    padding: var(--space-2);
+    border: 2px solid #f5dfa0;
+    border-radius: var(--radius-m);
+    padding: var(--space-2) var(--space-3);
     font-weight: 700;
   }
   .grew {
     list-style: none;
-    padding: 0;
-    margin: 0 0 var(--space-4);
+    padding: var(--space-3);
+    margin: 0;
+    background: var(--white);
+    border: 2px solid var(--cream-deep);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -173,6 +204,16 @@
     color: var(--ink-soft);
     font-weight: 700;
     margin-bottom: var(--space-2);
+  }
+  .actions {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  @keyframes stepIn {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
   }
   @keyframes pop {
     from {

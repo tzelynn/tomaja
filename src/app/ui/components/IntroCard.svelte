@@ -2,78 +2,142 @@
 <script lang="ts">
   import type { Item } from '../../../shared/content-types';
   import { readingOf } from '../../../shared/content-types';
-  import { play } from '../../audio/play';
+  import { play, stop } from '../../audio/play';
   import Button from './Button.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
   import StrokeOrder from './StrokeOrder.svelte';
 
+  const AUTO_PLAY_DELAY_MS = 360;
+
   let { item, again = false, onnext }: { item: Item; again?: boolean; onnext: () => void } = $props();
   let showStrokes = $state(false);
+  let audioTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function cancelAutoPlay() {
+    if (audioTimer) {
+      clearTimeout(audioTimer);
+      audioTimer = null;
+    }
+  }
 
   $effect(() => {
-    // Audio on introduction (spec L6); silently skipped if the browser blocks it.
-    void play(readingOf(item));
+    const reading = readingOf(item);
     showStrokes = item.kind === 'kana' && !again;
+    cancelAutoPlay();
+    // Brief pause so the card finishes sliding in before speaking (spec L6).
+    audioTimer = setTimeout(() => {
+      audioTimer = null;
+      void play(reading);
+    }, AUTO_PLAY_DELAY_MS);
+    return () => cancelAutoPlay();
   });
+
+  function proceed() {
+    cancelAutoPlay();
+    stop();
+    onnext();
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      proceed();
+    }
+  }
 </script>
 
+<svelte:window {onkeydown} />
+
 <article class="intro" aria-labelledby="intro-title">
-  {#if again}<p class="again">Let's look at this one again</p>{/if}
-  {#if item.kind === 'kana'}
-    <p class="kind">New {item.script === 'hira' ? 'hiragana' : 'katakana'}</p>
-    <h2 id="intro-title" class="specimen" lang="ja">{item.char}</h2>
-    <div class="sound">
-      <span class="romaji">{item.romaji}</span>
-      <SpeakerButton reading={readingOf(item)} />
-    </div>
-    <div class="label" role="note"><span class="tag">Plant label</span>{item.mnemonic}</div>
-    {#if showStrokes}
-      <StrokeOrder text={item.char} size={item.char.length > 1 ? 120 : 150} />
+  <div class="body">
+    {#if again}<p class="again">Let's look at this one again</p>{/if}
+    {#if item.kind === 'kana'}
+      <p class="kind">New {item.script === 'hira' ? 'hiragana' : 'katakana'}</p>
+      <div class="card">
+        <h2 id="intro-title" class="specimen" lang="ja">{item.char}</h2>
+        <div class="sound">
+          <span class="romaji">{item.romaji}</span>
+          <SpeakerButton reading={readingOf(item)} onplay={cancelAutoPlay} />
+        </div>
+      </div>
+      <div class="label" role="note"><span class="tag">Plant label</span>{item.mnemonic}</div>
+      {#if showStrokes}
+        <StrokeOrder text={item.char} size={item.char.length > 1 ? 116 : 144} />
+      {:else}
+        <button class="link" onclick={() => (showStrokes = true)}>How to write it</button>
+      {/if}
+    {:else if item.kind === 'rule'}
+      <p class="kind">New rule</p>
+      <div class="card">
+        <h2 id="intro-title" class="specimen" lang="ja">{item.char}</h2>
+        <p class="title">{item.title}</p>
+      </div>
+      <p class="explain">{item.explain}</p>
+      <div class="label" role="note"><span class="tag">Plant label</span>{item.mnemonic}</div>
+      <ul class="examples">
+        {#each item.examples.slice(0, 3) as ex}
+          <li>
+            <span lang="ja" class="ex-jp">{ex.jp}</span>
+            <span class="muted">{ex.romaji}</span>
+            <SpeakerButton reading={ex.jp} size={40} onplay={cancelAutoPlay} />
+          </li>
+        {/each}
+      </ul>
+    {:else if item.kind === 'vocab'}
+      <p class="kind">New word</p>
+      <div class="card">
+        <h2 id="intro-title" class="word" lang="ja">{item.jp}</h2>
+        <div class="sound">
+          <span class="romaji">{item.romaji}</span>
+          <SpeakerButton reading={item.reading} onplay={cancelAutoPlay} />
+        </div>
+        <p class="meaning">{item.meaning}</p>
+      </div>
     {:else}
-      <button class="link" onclick={() => (showStrokes = true)}>How to write it</button>
+      <p class="kind">New grammar</p>
+      <div class="card">
+        <h2 id="intro-title" class="title" lang="ja">{item.title}</h2>
+        <p class="explain">{item.explain}</p>
+      </div>
+      <ul class="examples">
+        {#each item.examples.slice(0, 3) as ex}
+          <li class="sentence">
+            <span lang="ja" class="ex-jp">{ex.tiles.join(' ')}</span>
+            <span class="muted">{ex.en}</span>
+            <SpeakerButton reading={ex.reading} size={40} onplay={cancelAutoPlay} />
+          </li>
+        {/each}
+      </ul>
     {/if}
-  {:else if item.kind === 'rule'}
-    <p class="kind">New rule</p>
-    <h2 id="intro-title" class="specimen" lang="ja">{item.char}</h2>
-    <p class="title">{item.title}</p>
-    <p class="explain">{item.explain}</p>
-    <div class="label" role="note"><span class="tag">Plant label</span>{item.mnemonic}</div>
-    <ul class="examples">
-      {#each item.examples.slice(0, 3) as ex}
-        <li><span lang="ja" class="ex-jp">{ex.jp}</span> <span class="muted">{ex.romaji}</span> <SpeakerButton reading={ex.jp} size={40} /></li>
-      {/each}
-    </ul>
-  {:else if item.kind === 'vocab'}
-    <p class="kind">New word</p>
-    <h2 id="intro-title" class="word" lang="ja">{item.jp}</h2>
-    <div class="sound">
-      <span class="romaji">{item.romaji}</span>
-      <SpeakerButton reading={item.reading} />
-    </div>
-    <p class="meaning">{item.meaning}</p>
-  {:else}
-    <p class="kind">New grammar</p>
-    <h2 id="intro-title" class="title" lang="ja">{item.title}</h2>
-    <p class="explain">{item.explain}</p>
-    <ul class="examples">
-      {#each item.examples.slice(0, 3) as ex}
-        <li class="sentence">
-          <span lang="ja" class="ex-jp">{ex.tiles.join(' ')}</span>
-          <span class="muted">{ex.en}</span>
-          <SpeakerButton reading={ex.reading} size={40} />
-        </li>
-      {/each}
-    </ul>
-  {/if}
-  <div class="next"><Button wide onclick={onnext}>Got it</Button></div>
+  </div>
+  <div class="next"><Button wide onclick={proceed}>Got it</Button></div>
 </article>
 
 <style>
   .intro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .body {
+    flex: 1;
     display: grid;
     gap: var(--space-3);
     justify-items: center;
+    align-content: center;
     text-align: center;
+  }
+  .card {
+    width: 100%;
+    background: var(--white);
+    border: 2px solid var(--cream-deep);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow);
+    padding: var(--space-5) var(--space-4);
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
   }
   .kind,
   .again {
@@ -90,12 +154,12 @@
     font-size: var(--specimen);
     line-height: 1;
     font-weight: 700;
-    animation: grow 0.45s var(--spring);
+    animation: grow 0.42s var(--spring);
   }
   .word {
-    font-size: clamp(56px, 16vw, 88px);
+    font-size: clamp(48px, 15vw, 84px);
     line-height: 1.1;
-    animation: grow 0.45s var(--spring);
+    animation: grow 0.42s var(--spring);
   }
   .sound {
     display: flex;
@@ -118,10 +182,12 @@
     max-width: 36ch;
   }
   .label {
+    width: 100%;
     background: var(--sun-soft);
-    border-radius: var(--radius-s);
+    border: 2px solid #f5dfa0;
+    border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4);
-    max-width: 40ch;
+    max-width: 44ch;
     position: relative;
     text-align: left;
   }
@@ -132,6 +198,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--ink-soft);
+    margin-bottom: 2px;
   }
   .examples {
     list-style: none;
@@ -147,6 +214,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     background: var(--white);
+    border: 2px solid var(--cream-deep);
     border-radius: var(--radius-s);
     padding: var(--space-2) var(--space-3);
     text-align: left;
@@ -173,11 +241,12 @@
   }
   .next {
     width: 100%;
-    margin-top: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-2);
   }
   @keyframes grow {
     from {
-      transform: scale(0.6);
+      transform: scale(0.72);
       opacity: 0;
     }
   }

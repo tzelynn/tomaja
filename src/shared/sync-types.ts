@@ -24,12 +24,15 @@ export interface ItemState {
 }
 
 export interface Settings {
+  /** No longer used (planting is unlimited); kept so older synced profiles still parse. */
   newPerDay: number;
   audio: boolean;
+  /** Subtle UI sound effects (correct chime, gentle wrong tone, tile taps). Defaults to true. */
+  sfx?: boolean;
   romajiHelp: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { newPerDay: 10, audio: true, romajiHelp: true };
+export const DEFAULT_SETTINGS: Settings = { newPerDay: 10, audio: true, sfx: true, romajiHelp: true };
 
 export interface ProfileBlob {
   data: Settings;

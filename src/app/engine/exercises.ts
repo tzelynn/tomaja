@@ -35,6 +35,8 @@ export type QuestionMode =
   | 'word-meaning'
   | 'meaning-word'
   | 'build-word'
+  | 'hear-meaning'
+  | 'type-word'
   | 'particle'
   | 'order-sentence';
 
@@ -53,6 +55,8 @@ export interface ChoiceQuestion extends Base {
   type: 'choice';
   options: Option[];
   answer: number;
+  /** Per option, what it actually is ("ぬ = nu"), shown when the learner picks a wrong one. */
+  notes?: string[];
 }
 export interface TypeQuestion extends Base {
   type: 'type';
@@ -74,6 +78,11 @@ export interface ExerciseContext {
   canListen: (reading: string) => boolean;
   /** Force the easy (choice) exercise, e.g. the check right after an introduction. */
   easy?: boolean;
+  /**
+   * Lessons climb a ladder per item (0 = recognise, 1 = reverse / listen, 2 = produce).
+   * When set, it picks the exercise instead of the plant's stage.
+   */
+  level?: number;
   /** Typed meanings are only offered on wide screens. */
   allowTypedMeaning?: boolean;
 }
@@ -83,6 +92,7 @@ const N_OPTIONS = 4;
 export function makeQuestion(db: ContentDb, p: Progress, id: ItemId, ctx: ExerciseContext): Question {
   const item = db.items.get(id);
   if (!item) throw new Error(`content not loaded for ${id}`);
+  if (ctx.level !== undefined) return ladderQuestion(db, p, item, ctx.level, ctx);
   const stage = stageOf(p.items.get(id));
   const grown = !ctx.easy && isGrown(stage);
   switch (item.kind) {
@@ -118,6 +128,7 @@ function kanaQuestion(db: ContentDb, p: Progress, item: Kana, grown: boolean, ct
         prompt: { en: item.romaji },
         options: opts.items.map((k) => ({ label: k.char, ja: true })),
         answer: opts.answer,
+        notes: kanaNotes(opts.items),
       };
     }
     return {
@@ -140,6 +151,7 @@ function kanaQuestion(db: ContentDb, p: Progress, item: Kana, grown: boolean, ct
       prompt: { audio: reading, listen: true },
       options: opts.items.map((k) => ({ label: k.char, ja: true })),
       answer: opts.answer,
+      notes: kanaNotes(opts.items),
     };
   }
   return {
@@ -150,6 +162,7 @@ function kanaQuestion(db: ContentDb, p: Progress, item: Kana, grown: boolean, ct
     prompt: { ja: item.char },
     options: opts.items.map((k) => ({ label: k.romaji, ja: false })),
     answer: opts.answer,
+    notes: kanaNotes(opts.items),
   };
 }
 
@@ -275,6 +288,7 @@ function vocabQuestion(db: ContentDb, p: Progress, item: Vocab, grown: boolean, 
       prompt: { en: item.meaning },
       options: opts.map((v) => ({ label: v.jp, ja: true })),
       answer: opts.indexOf(item),
+      notes: vocabNotes(opts),
     };
   }
   return {
@@ -285,7 +299,123 @@ function vocabQuestion(db: ContentDb, p: Progress, item: Vocab, grown: boolean, 
     prompt: { ja: item.jp, romaji, audio: item.reading },
     options: opts.map((v) => ({ label: v.meaning, ja: false })),
     answer: opts.indexOf(item),
+    notes: vocabNotes(opts),
   };
+}
+
+const kanaNotes = (ks: Kana[]) => ks.map((k) => `${k.char} = ${k.romaji}`);
+const vocabNotes = (vs: Vocab[]) => vs.map((v) => `${v.jp} (${v.romaji}) = ${v.meaning}`);
+
+/** Romaji a learner might type for a word: Hepburn as written, with or without apostrophes. */
+export function wordAccept(item: Vocab): string[] {
+  const r = item.romaji.toLowerCase();
+  const out = new Set([r, r.replace(/'/g, ''), r.replace(/ā/g, 'aa').replace(/ī/g, 'ii').replace(/ū/g, 'uu').replace(/ē/g, 'ei').replace(/ō/g, 'ou')]);
+  // Kunrei/Nihon-shiki spellings a beginner may know.
+  for (const x of [...out]) {
+    out.add(x.replace(/shi/g, 'si').replace(/chi/g, 'ti').replace(/tsu/g, 'tu').replace(/fu/g, 'hu').replace(/ji/g, 'zi'));
+  }
+  return [...out];
+}
+
+// ---------- lesson ladder ----------
+
+/**
+ * Exercises for a lesson, by how far the item has climbed (see Lesson in queue.ts).
+ * Each rung asks for the same knowledge from a different direction, ending in production,
+ * so a lesson is practice in recalling, not just recognising the same card again.
+ */
+function ladderQuestion(db: ContentDb, p: Progress, item: Item, level: number, ctx: ExerciseContext): Question {
+  switch (item.kind) {
+    case 'kana': {
+      const reading = readingOf(item);
+      // Recognise first: see the character, pick its sound.
+      if (level <= 0) return kanaQuestion(db, p, item, false, { ...ctx, canListen: () => false });
+      if (level === 1) {
+        const base = { itemId: item.id, revealAudio: reading, revealText: `${item.char} = ${item.romaji}` };
+        const opts = kanaOptions(db, p, item, ctx.rng);
+        const listen = ctx.canListen(reading) && ctx.rng() < 0.6;
+        return {
+          ...base,
+          type: 'choice',
+          mode: listen ? 'sound-kana' : 'romaji-kana',
+          instruction: listen ? 'Which character did you hear?' : `Which ${item.script === 'hira' ? 'hiragana' : 'katakana'} is this?`,
+          prompt: listen ? { audio: reading, listen: true } : { en: item.romaji },
+          options: opts.items.map((k) => ({ label: k.char, ja: true })),
+          answer: opts.answer,
+          notes: kanaNotes(opts.items),
+        };
+      }
+      return {
+        itemId: item.id,
+        revealAudio: reading,
+        revealText: `${item.char} = ${item.romaji}`,
+        type: 'type',
+        mode: 'type-romaji',
+        instruction: 'Type the sound',
+        prompt: { ja: item.char },
+        accept: item.accept,
+        expected: item.romaji,
+      };
+    }
+    case 'rule':
+      return ruleQuestion(item, level >= 2, ctx);
+    case 'grammar':
+      return grammarQuestion(db, item, level >= 1, ctx);
+    case 'vocab': {
+      const base = {
+        itemId: item.id,
+        revealAudio: item.reading,
+        revealText: `${item.jp} (${item.romaji}) = ${item.meaning}`,
+      };
+      if (level <= 0) return vocabQuestion(db, p, item, false, ctx);
+      if (level === 1) {
+        const opts = shuffle([item, ...vocabDistractors(db, p, item, ctx.rng)], ctx.rng);
+        if (ctx.canListen(item.reading) && ctx.rng() < 0.5) {
+          return {
+            ...base,
+            type: 'choice',
+            mode: 'hear-meaning',
+            instruction: 'What did you hear?',
+            prompt: { audio: item.reading, listen: true },
+            options: opts.map((v) => ({ label: v.meaning, ja: false })),
+            answer: opts.indexOf(item),
+            notes: vocabNotes(opts),
+          };
+        }
+        return {
+          ...base,
+          type: 'choice',
+          mode: 'meaning-word',
+          instruction: 'Which word means this?',
+          prompt: { en: item.meaning },
+          options: opts.map((v) => ({ label: v.jp, ja: true })),
+          answer: opts.indexOf(item),
+          notes: vocabNotes(opts),
+        };
+      }
+      if (ctx.rng() < 0.5) {
+        const tokens = tokenizeKana(item.jp, db.lookup).map((t) => t.text);
+        return {
+          ...base,
+          type: 'tiles',
+          mode: 'build-word',
+          instruction: 'Build the word',
+          prompt: { en: item.meaning },
+          tiles: shuffle([...tokens, ...tileDistractors(db, p, tokens, 3, ctx.rng)], ctx.rng),
+          answer: tokens,
+        };
+      }
+      return {
+        ...base,
+        type: 'type',
+        mode: 'type-word',
+        instruction: 'Read it: type the word in romaji',
+        prompt: { ja: item.jp, en: item.meaning, audio: item.reading },
+        accept: wordAccept(item),
+        expected: item.romaji,
+      };
+    }
+  }
 }
 
 /** Extra character tiles for building a word: look-alikes first, then other learned characters. */

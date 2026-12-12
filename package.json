@@ -14,6 +14,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.worker.json",
     "audio:generate": "tsx scripts/generate-audio.ts",
     "audio:review": "tsx scripts/review-audio.ts",
+    "audio:fetch": "tsx scripts/fetch-commons-audio.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "deploy": "npm run build && wrangler d1 migrations apply tomaja --remote && wrangler deploy"
@@ -41,7 +42,8 @@
     "workerd@1.20261110.1": true,
     "workerd@1.20261113.1": true,
     "esbuild@0.28.2": true,
-    "esbuild@0.28.1": true
+    "esbuild@0.28.1": true,
+    "fsevents@2.3.3": true
   },
   "dependencies": {
     "hono": "^4.13.18",

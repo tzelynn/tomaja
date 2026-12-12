@@ -147,14 +147,14 @@
   .ghost {
     fill: none;
     stroke: #eadcc6;
-    stroke-width: 4;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .ink {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 4.5;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 1;

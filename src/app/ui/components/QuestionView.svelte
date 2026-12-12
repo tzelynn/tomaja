@@ -5,7 +5,8 @@
 <script lang="ts">
   import type { Question } from '../../engine/exercises';
   import { checkAnswer, type AnswerResult } from '../../engine/grading';
-  import { play } from '../../audio/play';
+  import { play, stop } from '../../audio/play';
+  import { playCorrect, playRetry, playWrong } from '../../audio/sfx';
   import { app } from '../../store/progress.svelte';
   import ChoiceGrid from './ChoiceGrid.svelte';
   import RomajiInput from './RomajiInput.svelte';
@@ -13,14 +14,21 @@
   import SpeakerButton from './SpeakerButton.svelte';
   import Button from './Button.svelte';
 
+  const PROMPT_AUDIO_DELAY_MS = 360;
+  const REVEAL_AUDIO_DELAY_MS = 220;
+  const MIN_DWELL_MS = 780;
+  const POST_AUDIO_PAUSE_MS = 450;
+
   let {
     question: q,
     hintAllowed = true,
+    streak = 0,
     onanswer,
     oncontinue,
   }: {
     question: Question;
     hintAllowed?: boolean;
+    streak?: number;
     /** Called as soon as the answer is known (for Toma's reaction). */
     onanswer?: (correct: boolean) => void;
     oncontinue: (r: AnswerResult) => void;
@@ -33,7 +41,13 @@
   let showHint = $state(false);
   let finished = $state<null | boolean>(null);
   let retryMsg = $state(false);
+  let shakeTick = $state(0);
+  let autoPaused = $state(false);
+
+  let promptTimer: ReturnType<typeof setTimeout> | null = null;
+  let revealTimer: ReturnType<typeof setTimeout> | null = null;
   let autoTimer: ReturnType<typeof setTimeout> | null = null;
+  let gen = 0;
 
   const item = $derived(app.item(q.itemId));
   const hint = $derived.by(() => {
@@ -44,9 +58,35 @@
     return it.explain;
   });
 
+  function clearTimers() {
+    if (promptTimer) clearTimeout(promptTimer);
+    if (revealTimer) clearTimeout(revealTimer);
+    if (autoTimer) clearTimeout(autoTimer);
+    promptTimer = null;
+    revealTimer = null;
+    autoTimer = null;
+  }
+
+  function cancelPromptAudio() {
+    if (promptTimer) {
+      clearTimeout(promptTimer);
+      promptTimer = null;
+    }
+  }
+
+  function pauseAutoAdvance() {
+    autoPaused = true;
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+  }
+
   $effect(() => {
-    // New question: reset local state.
-    q;
+    // New question: reset local state and schedule prompt audio after the slide-in settles.
+    const current = q;
+    gen++;
+    clearTimers();
     picked = null;
     typed = '';
     attempts = 0;
@@ -54,22 +94,62 @@
     showHint = false;
     finished = null;
     retryMsg = false;
-    if (q.prompt.listen && q.prompt.audio) void play(q.prompt.audio);
+    shakeTick = 0;
+    autoPaused = false;
+    if (current.prompt.listen && current.prompt.audio) {
+      const audio = current.prompt.audio;
+      const myGen = gen;
+      promptTimer = setTimeout(() => {
+        promptTimer = null;
+        if (myGen === gen && finished === null) void play(audio);
+      }, PROMPT_AUDIO_DELAY_MS);
+    }
     return () => {
-      if (autoTimer) clearTimeout(autoTimer);
+      gen++;
+      clearTimers();
     };
   });
 
   function finish(correct: boolean) {
+    cancelPromptAudio();
     finished = correct;
     onanswer?.(correct);
-    void play(q.revealAudio); // audio on every reveal (spec L6)
-    if (correct) autoTimer = setTimeout(next, 1100);
+
+    // 1. Instant Duolingo-style feedback chime / soft wrong tone.
+    if (correct) playCorrect(streak + 1);
+    else playWrong();
+
+    // 2. Speak the reveal pronunciation right after the chime attack so they never clash.
+    const myGen = gen;
+    const minDwell = new Promise<void>((r) => setTimeout(r, MIN_DWELL_MS));
+    const revealPlayed = new Promise<void>((resolve) => {
+      revealTimer = setTimeout(() => {
+        revealTimer = null;
+        if (myGen !== gen) {
+          resolve();
+          return;
+        }
+        void play(q.revealAudio).finally(resolve);
+      }, REVEAL_AUDIO_DELAY_MS);
+    });
+
+    // 3. Auto-advance on correct answers only after BOTH audio and minimum visual dwell complete,
+    //    plus a comfortable pause (unless the learner tapped replay or pressed Continue early).
+    if (correct) {
+      void Promise.all([revealPlayed, minDwell]).then(() => {
+        if (myGen !== gen || autoPaused) return;
+        autoTimer = setTimeout(() => {
+          autoTimer = null;
+          if (myGen === gen && !autoPaused) next();
+        }, POST_AUDIO_PAUSE_MS);
+      });
+    }
   }
 
   function next() {
-    if (autoTimer) clearTimeout(autoTimer);
-    autoTimer = null;
+    gen++;
+    clearTimers();
+    stop();
     if (finished === null) return;
     oncontinue({ correct: finished, usedHint, attempts: Math.max(1, attempts) });
   }
@@ -87,7 +167,9 @@
     const ok = checkAnswer(q, typed);
     if (ok) finish(true);
     else if (attempts < 2) {
+      playRetry();
       retryMsg = true;
+      shakeTick++;
       typed = '';
     } else finish(false);
   }
@@ -108,12 +190,18 @@
 
 <svelte:window {onkeydown} />
 
-<section class="question" aria-labelledby="q-instruction">
+<section
+  class="question"
+  class:answered={finished !== null}
+  aria-labelledby="q-instruction"
+  data-answer={q.type === 'type' ? q.expected : q.type === 'tiles' ? JSON.stringify(q.answer) : undefined}
+>
   <h2 id="q-instruction" class="instruction">{q.instruction}</h2>
 
-  <div class="prompt">
+  <div class="prompt" class:listen={q.prompt.listen}>
     {#if q.prompt.listen}
-      <SpeakerButton reading={q.prompt.audio ?? ''} size={96} label="Play the sound again" />
+      <SpeakerButton reading={q.prompt.audio ?? ''} size={96} label="Play the sound again" onplay={cancelPromptAudio} />
+      <p class="listen-hint muted">Tap to hear again</p>
     {:else if q.prompt.sentence}
       <p class="sentence" lang="ja">
         {#each q.prompt.sentence.tiles as t, i}
@@ -142,6 +230,7 @@
         bind:value={typed}
         disabled={finished !== null}
         status={finished === null ? 'idle' : finished ? 'right' : 'wrong'}
+        {shakeTick}
         onsubmit={submitTyped}
         label="Type the reading in romaji"
       />
@@ -157,8 +246,8 @@
     {/if}
   </div>
 
-  {#if finished === null}
-    {#if hintAllowed && hint}
+  {#if finished === null && hintAllowed && hint}
+    <div class="hint-area">
       {#if showHint}
         <p class="hint" role="note"><span class="tag">Plant label</span>{hint}</p>
       {:else}
@@ -170,23 +259,44 @@
           }}>Peek at the plant label</button
         >
       {/if}
-    {/if}
-  {:else}
-    <div class="reveal" class:right={finished} role="status" aria-live="polite">
-      <p class="verdict">{finished ? (usedHint || attempts > 1 ? 'Got it!' : 'Lovely!') : 'Not this time'}</p>
-      <p class="reveal-text" lang="ja">{q.revealText}</p>
-      <div class="reveal-actions">
-        <SpeakerButton reading={q.revealAudio} size={48} />
-        <Button variant={finished ? 'leaf' : 'primary'} onclick={next}>Continue</Button>
-      </div>
     </div>
   {/if}
 </section>
 
+{#if finished !== null}
+  <div class="reveal" class:right={finished} role="status" aria-live="polite">
+    <div class="reveal-inner">
+      <div class="reveal-head">
+        <span class="badge" aria-hidden="true">
+          {#if finished}
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          {:else}
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+          {/if}
+        </span>
+        <div class="reveal-copy">
+          <p class="verdict">{finished ? (usedHint || attempts > 1 ? 'Got it!' : 'Lovely!') : 'Not this time'}</p>
+          {#if !finished && q.type === 'choice' && picked !== null && picked !== q.answer && q.notes}
+            <p class="picked">You picked <span lang="ja">{q.notes[picked]}</span></p>
+          {/if}
+          <p class="reveal-text" lang="ja">{q.revealText}</p>
+        </div>
+        <SpeakerButton reading={q.revealAudio} size={46} onplay={pauseAutoAdvance} />
+      </div>
+      <Button wide variant={finished ? 'leaf' : 'primary'} onclick={next}>Continue</Button>
+    </div>
+  </div>
+{/if}
+
 <style>
   .question {
-    display: grid;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
+  }
+  .question.answered {
+    padding-bottom: 196px;
   }
   .instruction {
     font-size: var(--text-m);
@@ -195,12 +305,22 @@
     font-weight: 700;
   }
   .prompt {
+    background: var(--white);
+    border: 2px solid var(--cream-deep);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow);
+    padding: var(--space-5) var(--space-4);
     display: grid;
     justify-items: center;
     gap: var(--space-2);
-    min-height: 140px;
+    min-height: 152px;
     align-content: center;
     text-align: center;
+  }
+  .listen-hint {
+    font-size: var(--text-s);
+    font-weight: 700;
+    margin-top: var(--space-1);
   }
   .ja {
     font-size: var(--specimen);
@@ -208,7 +328,7 @@
     font-weight: 700;
   }
   .ja.long {
-    font-size: clamp(48px, 15vw, 80px);
+    font-size: clamp(44px, 14vw, 76px);
   }
   .romaji-help {
     color: var(--ink-soft);
@@ -236,10 +356,19 @@
     border-color: var(--leaf);
     color: var(--leaf-strong);
   }
+  .answer-area {
+    display: grid;
+    gap: var(--space-2);
+  }
   .retry {
     text-align: center;
     color: var(--tomato-ink);
     font-weight: 700;
+  }
+  .hint-area {
+    margin-top: auto;
+    display: grid;
+    padding-top: var(--space-2);
   }
   .hint-btn {
     justify-self: center;
@@ -247,12 +376,15 @@
     border: none;
     color: var(--ink-soft);
     text-decoration: underline;
+    text-underline-offset: 3px;
     min-height: var(--tap);
-    font-weight: 600;
+    font-weight: 700;
+    font-size: var(--text-s);
   }
   .hint {
     background: var(--sun-soft);
-    border-radius: var(--radius-s);
+    border: 2px solid #f5dfa0;
+    border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4);
   }
   .tag {
@@ -262,35 +394,77 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--ink-soft);
+    margin-bottom: 2px;
   }
+
+  /* Duolingo-inspired anchored bottom feedback sheet */
   .reveal {
-    border-radius: var(--radius-m);
-    padding: var(--space-4);
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
     background: var(--tomato-soft);
-    display: grid;
-    gap: var(--space-2);
-    animation: rise 0.3s var(--spring);
+    border-top: 2px solid var(--tomato);
+    box-shadow: 0 -8px 28px rgba(59, 47, 47, 0.14);
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    animation: slideUp 0.28s var(--spring);
   }
   .reveal.right {
     background: var(--leaf-soft);
+    border-top-color: var(--leaf);
+  }
+  .reveal-inner {
+    max-width: var(--column);
+    margin: 0 auto;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .reveal-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-full);
+    background: var(--tomato-strong);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .reveal.right .badge {
+    background: var(--leaf-strong);
+  }
+  .reveal-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
   }
   .verdict {
     font-weight: 800;
     font-size: var(--text-l);
+    color: #95261c;
+    line-height: 1.2;
+  }
+  .reveal.right .verdict {
+    color: #1d562b;
   }
   .reveal-text {
-    font-size: var(--text-l);
+    font-size: var(--text-m);
+    font-weight: 700;
+    color: var(--ink);
   }
-  .reveal-actions {
-    display: flex;
-    gap: var(--space-3);
-    justify-content: space-between;
-    align-items: center;
+  .picked {
+    font-size: var(--text-s);
+    color: #5a3d39;
+    font-weight: 600;
   }
-  @keyframes rise {
+  @keyframes slideUp {
     from {
-      transform: translateY(12px);
-      opacity: 0;
+      transform: translateY(100%);
+      opacity: 0.4;
     }
   }
 </style>

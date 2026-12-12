@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyAnswer, totalTomatoes, varieties } from '../../src/app/engine/rewards';
 import { stageOf, stageIndex, isWilting } from '../../src/app/engine/stage';
 import { availableOfKind, nextPacket, unitComplete } from '../../src/app/engine/unlocks';
-import { arrangeMixed, Lesson, nextAction, Review, reviewSession } from '../../src/app/engine/queue';
-import { matchMeaning, matchRomaji, rate } from '../../src/app/engine/grading';
+import { arrangeMixed, Lesson, lessonWarmups, MASTERY, MAX_ACTIVE, nextAction, Review, reviewSession } from '../../src/app/engine/queue';
+import { checkAnswer, matchMeaning, matchRomaji, rate } from '../../src/app/engine/grading';
 import { kanaDistractors, makeQuestion } from '../../src/app/engine/exercises';
 import { seeded } from '../../src/app/engine/rng';
 import { mergeInto } from '../../src/app/sync/merge';
@@ -93,23 +93,58 @@ describe('unlocks over the real content', () => {
 
 describe('queue', () => {
   const db = realContent();
-  it('lesson finishes only after two correct quiz answers per item', () => {
+  it('lesson climbs each item up the ladder, interleaved, with older plants mixed in', () => {
     const items = ['h:あ', 'h:い', 'h:う', 'h:え', 'h:お'];
-    const lesson = new Lesson(items, seeded(1));
+    const lesson = new Lesson(items, seeded(1), ['h:か', 'h:き']);
+    const steps: string[] = [];
+    const levelsAsked = new Map<string, number[]>();
     let guard = 0;
-    let wrongOnce = false;
+    let wrong = 0;
     while (!lesson.done && guard++ < 200) {
       const step = lesson.current!;
-      if (step.type === 'intro') lesson.next();
-      else if (!wrongOnce && step.phase === 'quiz') {
-        wrongOnce = true;
+      steps.push(`${step.type}:${step.id}`);
+      if (step.type === 'intro') {
+        // Never more than MAX_ACTIVE items being learned at once.
+        const introduced = new Set(steps.filter((s) => s.startsWith('intro:')).map((s) => s.slice(6))).size;
+        const mastered = items.filter((id) => lesson.level(id) >= MASTERY).length;
+        expect(introduced - mastered).toBeLessThanOrEqual(MAX_ACTIVE);
+        lesson.next();
+        // The introduction is checked straight away.
+        expect(lesson.current).toMatchObject({ type: 'question', id: step.id });
+      } else if (step.id === 'h:い' && step.level === 1 && wrong < 2) {
+        wrong++;
         lesson.answer(false);
-        expect(lesson.current).toMatchObject({ type: 'intro', again: true });
-      } else lesson.answer(true);
+        expect(lesson.level('h:い')).toBe(0);
+      } else {
+        if (!step.warmup) levelsAsked.set(step.id, [...(levelsAsked.get(step.id) ?? []), step.level]);
+        lesson.answer(true);
+      }
     }
     expect(lesson.done).toBe(true);
-    for (const id of items) expect(lesson.quizCorrect.get(id)).toBeGreaterThanOrEqual(2);
-    expect([...lesson.mistakes.values()].reduce((a, b) => a + b, 0)).toBe(1);
+    for (const id of items) {
+      expect(lesson.level(id)).toBe(MASTERY);
+      // Every rung was asked, in order.
+      expect(new Set(levelsAsked.get(id))).toEqual(new Set([0, 1, 2]));
+    }
+    expect(lesson.mistakes.get('h:い')).toBe(2);
+    // Two mistakes on one item bring its introduction back.
+    expect(steps.filter((s) => s === 'intro:h:い')).toHaveLength(2);
+    expect(steps).toContain('question:h:か');
+    expect(steps).toContain('question:h:き');
+    // Interleaved: the first item is not drilled to the top before the second is introduced.
+    expect(steps.indexOf('intro:h:い')).toBeLessThan(steps.lastIndexOf('question:h:あ'));
+    // Never the same item twice in a row once there is a choice.
+    for (let i = 1; i < steps.length; i++) if (steps[i].startsWith('question') && steps[i - 1].startsWith('question')) expect(steps[i]).not.toBe(steps[i - 1]);
+    expect(lesson.progress).toBe(1);
+  });
+
+  it('lesson warm-ups prefer look-alikes of the new items', async () => {
+    const p = emptyProgress();
+    await plant(p, ['h:あ', 'h:い', 'h:う', 'h:え', 'h:お', 'h:か', 'h:き', 'h:く', 'h:け', 'h:こ', 'h:さ', 'h:し', 'h:す', 'h:せ', 'h:そ']);
+    const w = lessonWarmups(db, p, ['h:た', 'h:ち'], seeded(3));
+    expect(w).toHaveLength(3);
+    expect(w).toContain('h:さ'); // さ / ち look alike
+    expect(lessonWarmups(db, emptyProgress(), ['h:あ'], seeded(3))).toEqual([]);
   });
 
   it('review schedules only the first answer and retries a wrong one once', () => {
@@ -132,16 +167,19 @@ describe('queue', () => {
     }
   });
 
-  it('home button: water when due, plant otherwise, rest at the daily limit', async () => {
+  it('home button: water when due, otherwise plant with no daily limit', async () => {
     const s = await scheduler();
     const p = emptyProgress();
     expect(nextAction(db, p, s, T0).kind).toBe('plant');
     await plant(p, ['h:あ', 'h:い', 'h:う', 'h:え', 'h:お', 'h:か', 'h:き', 'h:く', 'h:け', 'h:こ']);
-    expect(nextAction(db, p, s, T0)).toEqual({ kind: 'rest', reason: 'limit' });
+    await plant(p, ['h:さ', 'h:し', 'h:す', 'h:せ', 'h:そ', 'h:た', 'h:ち', 'h:つ', 'h:て', 'h:と']);
+    expect(nextAction(db, p, s, T0).kind).toBe('plant');
     const later = new Date(T0.getTime() + 6 * DAY);
     const a = nextAction(db, p, s, later);
     expect(a.kind).toBe('water');
-    expect(reviewSession(db, p, s, later, seeded(2)).length).toBe(10);
+    // Planting stays available next to watering, however many are thirsty.
+    if (a.kind === 'water') expect(a.canPlant).not.toBeNull();
+    expect(reviewSession(db, p, s, later, seeded(2)).length).toBe(20);
   });
 });
 
@@ -161,6 +199,22 @@ describe('exercises', () => {
     const q = makeQuestion(db, p, 'h:あ', { rng: seeded(4), canListen: () => false, easy: true });
     expect(q.type).toBe('choice');
     if (q.type === 'choice') expect(q.options).toHaveLength(4);
+  });
+  it('lesson ladder: recognise, then reverse or listen, then produce', () => {
+    const p = emptyProgress();
+    const ctx = (level: number, seed: number) => ({ rng: seeded(seed), canListen: () => true, level });
+    for (let seed = 0; seed < 10; seed++) {
+      expect(makeQuestion(db, p, 'h:あ', ctx(0, seed)).mode).toBe('kana-sound');
+      expect(['sound-kana', 'romaji-kana']).toContain(makeQuestion(db, p, 'h:あ', ctx(1, seed)).mode);
+      expect(makeQuestion(db, p, 'h:あ', ctx(2, seed)).mode).toBe('type-romaji');
+      expect(makeQuestion(db, p, 'v:いえ', ctx(0, seed)).mode).toBe('word-meaning');
+      expect(['hear-meaning', 'meaning-word']).toContain(makeQuestion(db, p, 'v:いえ', ctx(1, seed)).mode);
+      const top = makeQuestion(db, p, 'v:いえ', ctx(2, seed));
+      expect(['build-word', 'type-word']).toContain(top.mode);
+      if (top.type === 'type') expect(checkAnswer(top, 'ie')).toBe(true);
+    }
+    const q = makeQuestion(db, p, 'h:あ', ctx(0, 1));
+    if (q.type === 'choice') expect(q.notes?.[q.answer]).toBe('あ = a');
   });
   it('makes a question for every item', () => {
     const p = emptyProgress();

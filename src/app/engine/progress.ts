@@ -20,19 +20,3 @@ export function localDay(d: Date): string {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
-
-export function newItemsToday(p: Progress, now: Date): number {
-  const today = localDay(now);
-  let n = 0;
-  for (const s of p.items.values()) if (s.plantedAt && localDay(new Date(s.plantedAt)) === today) n++;
-  return n;
-}
-
-/** Plants watered today that were not planted today. */
-export function reviewsToday(p: Progress, now: Date): number {
-  const today = localDay(now);
-  let n = 0;
-  for (const s of p.items.values())
-    if (s.lastReview && localDay(new Date(s.lastReview)) === today && localDay(new Date(s.plantedAt)) !== today) n++;
-  return n;
-}

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { app } from '../../store/progress.svelte';
   import { setAudioEnabled } from '../../audio/play';
+  import { playTap, setSfxEnabled } from '../../audio/sfx';
   import { ApiError, createGarden, deleteGarden, openGarden, signOut, syncNow, syncState } from '../../sync/client.svelte';
   import Button from '../components/Button.svelte';
 
@@ -73,6 +74,12 @@
     setAudioEnabled(on);
     await app.updateSettings({ audio: on });
   }
+
+  async function setSfx(on: boolean) {
+    setSfxEnabled(on);
+    if (on) playTap();
+    await app.updateSettings({ sfx: on });
+  }
 </script>
 
 <div class="settings">
@@ -141,14 +148,12 @@
   <section aria-labelledby="study-h">
     <h2 id="study-h">Studying</h2>
     <label class="setting">
-      <span>New seeds per day</span>
-      <select value={app.settings.newPerDay} onchange={(e) => app.updateSettings({ newPerDay: Number(e.currentTarget.value) })}>
-        {#each [5, 10, 15, 20] as n}<option value={n}>{n}</option>{/each}
-      </select>
-    </label>
-    <label class="setting">
       <span>Pronunciation audio</span>
       <input type="checkbox" role="switch" checked={app.settings.audio} onchange={(e) => setAudio(e.currentTarget.checked)} />
+    </label>
+    <label class="setting">
+      <span>Sound effects<br /><span class="small muted">Chimes and tactile taps during lessons</span></span>
+      <input type="checkbox" role="switch" checked={app.settings.sfx !== false} onchange={(e) => setSfx(e.currentTarget.checked)} />
     </label>
     <label class="setting">
       <span>Romaji help under words<br /><span class="small muted">Fades once you know the characters</span></span>
@@ -160,9 +165,9 @@
     <h2 id="credits-h">Credits & privacy</h2>
     <ul class="credits small">
       <li>Stroke order data from <a href="https://kanjivg.tagaini.net/" rel="noopener">KanjiVG</a> by Ulrich Apel, CC BY-SA 3.0. Derived stroke files are shared under the same licence.</li>
-      <li>Font: <a href="https://fonts.google.com/specimen/M+PLUS+Rounded+1c" rel="noopener">M PLUS Rounded 1c</a>, SIL Open Font License 1.1.</li>
+      <li>Fonts: <a href="https://fonts.google.com/specimen/Klee+One" rel="noopener">Klee One</a> (Japanese) and <a href="https://fonts.google.com/specimen/M+PLUS+Rounded+1c" rel="noopener">M PLUS Rounded 1c</a>, SIL Open Font License 1.1.</li>
       <li>Scheduling: <a href="https://github.com/open-spaced-repetition/ts-fsrs" rel="noopener">ts-fsrs</a> (FSRS), MIT.</li>
-      <li>Pronunciation: checked audio clips where available, otherwise your device's Japanese voice.</li>
+      <li>Pronunciation: recordings from <a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-jpn" rel="noopener">Lingua Libre</a> on Wikimedia Commons, mostly by Fukujinzuke, CC BY 4.0 (some CC BY-SA 4.0 / CC0; each clip's source is listed in the project's audio manifest). Where none exists, your device's Japanese voice.</li>
       <li>Privacy: without a synced garden nothing leaves this device. A synced garden stores only its name and your learning progress. No email, no analytics, no third-party requests.</li>
     </ul>
   </section>
@@ -227,8 +232,7 @@
     gap: var(--space-1);
     font-weight: 700;
   }
-  input:not([type='checkbox']),
-  select {
+  input:not([type='checkbox']) {
     min-height: var(--tap);
     border-radius: var(--radius-s);
     border: 2px solid var(--cream-deep);

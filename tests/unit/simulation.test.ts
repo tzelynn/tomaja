@@ -14,7 +14,6 @@ describe("simulation", () => {
     const db = realContent();
     const s = await scheduler();
     const p = emptyProgress();
-    p.settings.newPerDay = NEW;
     const rng = seeded(42);
     const reviewsPerDay: number[] = [];
     let firstRipeDay = -1;
@@ -31,11 +30,13 @@ describe("simulation", () => {
           reviews++;
         }
       }
-      // Plant up to the daily limit.
-      for (let guard = 0; guard < 5; guard++) {
+      // There is no limit in the app; this learner chooses to plant about NEW seeds a day.
+      for (let planted = 0; planted < NEW; ) {
         const a = nextAction(db, p, s, now);
-        if (a.kind !== 'plant') break;
-        for (const id of a.packet.items)
+        const packet = a.kind === 'plant' ? a.packet : a.kind === 'water' ? a.canPlant : null;
+        if (!packet) break;
+        planted += packet.items.length;
+        for (const id of packet.items)
           p.items.set(id, applyAnswer(s, p.items.get(id), id, rng() < 0.85 ? 'good' : 'hard', now).state);
       }
       p.days.add(localDay(now));

@@ -1,7 +1,7 @@
 // content/ → public/content/*.json (per unit, minified, hashed) + index.json, and checked clips → public/audio.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import type { ContentIndex, Item, UnitContent } from '../src/shared/content-types';
 import { allItems, allUnits, CONTENT, loadSource, orderedEntries, ROOT } from './content-lib';
 
@@ -22,7 +22,7 @@ export function buildContent(outDir = join(ROOT, 'public')) {
     if (!a.checked) continue;
     const src = join(CONTENT, 'audio', a.file);
     if (!existsSync(src)) continue;
-    const name = `${hash(readFileSync(src))}.mp3`;
+    const name = `${hash(readFileSync(src))}${extname(a.file) || '.mp3'}`;
     copyFileSync(src, join(audioDir, name));
     audio[reading] = `/audio/${name}`;
   }
