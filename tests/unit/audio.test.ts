@@ -6,6 +6,8 @@ import {
   onAudioChange,
   pickJapaneseVoice,
   play,
+  setClips,
+  speechText,
   stop,
   type VoiceLike,
 } from '../../src/app/audio/play';
@@ -57,13 +59,24 @@ describe('pickJapaneseVoice', () => {
   });
 });
 
+describe('speechText', () => {
+  it('terminates short isolated kana with a Japanese period and normalizes NFD', () => {
+    expect(speechText('ぎ')).toBe('ぎ。');
+    expect(speechText('ご')).toBe('ご。');
+    expect(speechText('ぎゃ')).toBe('ぎゃ。');
+    expect(speechText('き\u3099')).toBe('ぎ。');
+    expect(speechText('ぎ。')).toBe('ぎ。');
+    expect(speechText('わたしはせんせいです')).toBe('わたしはせんせいです');
+  });
+});
+
 class FakeUtterance {
   text: string;
   voice: VoiceLike | null = null;
   lang = '';
   rate = 1;
   onend: (() => void) | null = null;
-  onerror: (() => void) | null = null;
+  onerror: ((e?: { error?: string }) => void) | null = null;
   constructor(text: string) {
     this.text = text;
   }
@@ -89,7 +102,7 @@ function installFakeSpeech(initialVoices: VoiceLike[]) {
       synth.speaking = false;
       synth.pending = false;
       const last = spoken[spoken.length - 1];
-      last?.onerror?.();
+      last?.onerror?.({ error: 'canceled' });
     }),
     resume: vi.fn(() => {
       synth.paused = false;
@@ -103,11 +116,67 @@ function installFakeSpeech(initialVoices: VoiceLike[]) {
       const last = spoken[spoken.length - 1];
       last?.onend?.();
     },
+    failLast: (error = 'synthesis-failed') => {
+      synth.speaking = false;
+      const last = spoken[spoken.length - 1];
+      last?.onerror?.({ error });
+    },
   };
   vi.stubGlobal('window', { speechSynthesis: synth });
   vi.stubGlobal('speechSynthesis', synth);
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
   return { synth, spoken };
+}
+
+function installFakeAudio(mode: 'ok' | 'fail' = 'ok') {
+  const events: string[] = [];
+  let srcVal = '';
+  const listeners = new Map<string, Set<() => void>>();
+  class FakeAudio {
+    readyState = 0;
+    private _currentTime = 0;
+    get src() {
+      return srcVal;
+    }
+    set src(v: string) {
+      srcVal = v;
+      this.readyState = 0;
+      events.push(`src:${v}`);
+    }
+    get currentTime() {
+      return this._currentTime;
+    }
+    set currentTime(v: number) {
+      if (this.readyState === 0) throw new Error('InvalidStateError');
+      this._currentTime = v;
+      events.push(`seek:${v}`);
+    }
+    addEventListener(type: string, fn: () => void) {
+      const set = listeners.get(type) ?? new Set();
+      set.add(fn);
+      listeners.set(type, set);
+    }
+    removeEventListener(type: string, fn: () => void) {
+      listeners.get(type)?.delete(fn);
+    }
+    pause() {
+      events.push('pause');
+    }
+    play() {
+      events.push(`play:${srcVal}`);
+      queueMicrotask(() => {
+        if (mode === 'ok') {
+          this.readyState = 4;
+          for (const fn of [...(listeners.get('ended') ?? [])]) fn();
+        } else {
+          for (const fn of [...(listeners.get('error') ?? [])]) fn();
+        }
+      });
+      return Promise.resolve();
+    }
+  }
+  vi.stubGlobal('Audio', FakeAudio);
+  return { events };
 }
 
 describe('speech playback', () => {
@@ -129,7 +198,7 @@ describe('speech playback', () => {
     const p1 = play('あ');
     expect(synth.cancel).not.toHaveBeenCalled();
     expect(synth.speak).toHaveBeenCalledTimes(1);
-    expect(spoken[0].text).toBe('あ');
+    expect(spoken[0].text).toBe('あ。');
     synth.finishLast();
     expect(await p1).toBe(true);
 
@@ -158,7 +227,7 @@ describe('speech playback', () => {
 
     vi.advanceTimersByTime(80);
     expect(synth.speak).toHaveBeenCalledTimes(2);
-    expect(spoken[1].text).toBe('い');
+    expect(spoken[1].text).toBe('い。');
     synth.finishLast();
     expect(await p2).toBe(true);
   });
@@ -176,5 +245,51 @@ describe('speech playback', () => {
     expect(v?.name).toBe('Kyoko');
     expect(canPlay('あ')).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays checked audio clips for voiced hiragana and katakana and replays without reloading', async () => {
+    installFakeSpeech([]);
+    const { events } = installFakeAudio('ok');
+    setClips({ ぎ: '/audio/gi.m4a', ご: '/audio/go.m4a' });
+
+    expect(canPlay('ぎ')).toBe(true);
+    expect(canPlay('ギ')).toBe(true);
+    expect(await play('ぎ')).toBe(true);
+    expect(await play('ギ')).toBe(true);
+    expect(await play('ゴ')).toBe(true);
+
+    // Second play of /audio/gi.m4a seeks to 0 instead of reassigning src.
+    expect(events.filter((e) => e === 'src:/audio/gi.m4a')).toHaveLength(1);
+    expect(events).toContain('seek:0');
+    expect(events).toContain('play:/audio/go.m4a');
+  });
+
+  it('falls back to TTS when a clip fails and retries the next ranked voice on synthesis error', async () => {
+    const { synth, spoken } = installFakeSpeech([
+      { name: 'Kyoko (Enhanced)', lang: 'ja-JP', localService: true },
+      { name: 'Google 日本語', lang: 'ja-JP', localService: false },
+    ]);
+    installFakeAudio('fail');
+    setClips({ ぎ: '/audio/gi.m4a' });
+    await loadVoices();
+
+    const p = play('ぎ');
+    // Let clip fail and enter first voice attempt.
+    await vi.waitFor(() => expect(spoken.length).toBe(1));
+    expect(spoken[0].voice?.name).toBe('Kyoko (Enhanced)');
+    expect(spoken[0].text).toBe('ぎ。');
+
+    synth.failLast('synthesis-failed');
+    await vi.waitFor(() => expect(spoken.length).toBe(2));
+    expect(spoken[1].voice?.name).toBe('Google 日本語');
+    synth.finishLast();
+    expect(await p).toBe(true);
+
+    // Subsequent plays skip the failed voice immediately.
+    const p2 = play('ご');
+    expect(spoken.length).toBe(3);
+    expect(spoken[2].voice?.name).toBe('Google 日本語');
+    synth.finishLast();
+    expect(await p2).toBe(true);
   });
 });

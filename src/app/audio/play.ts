@@ -4,6 +4,7 @@ import { toHiragana } from '../../shared/content-types';
 
 let clips: Record<string, string> = {};
 let audioEl: HTMLAudioElement | null = null;
+let lastClipUrl = '';
 let jaVoice: SpeechSynthesisVoice | null = null;
 let voicesTried = false;
 let voicesPromise: Promise<SpeechSynthesisVoice | null> | null = null;
@@ -16,6 +17,8 @@ let playToken = 0;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 /** Last speechSynthesis.cancel() timestamp; macOS Chromium wedges if speak() follows synchronously. */
 let lastCancelAt = 0;
+/** Voices that errored during synthesis in this session; skipped on subsequent plays. */
+const failedVoices = new Set<string>();
 const CANCEL_COOLDOWN_MS = 80;
 const changeListeners = new Set<() => void>();
 
@@ -36,10 +39,14 @@ const PREFERRED_VOICES: [RegExp, number][] = [
 
 export type VoiceLike = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>;
 
+function voiceKey(v: VoiceLike): string {
+  return `${v.name}|${v.lang}`;
+}
+
 /** Ranks available Japanese voices, preferring natural speakers and avoiding novelty/Siri voices. */
-export function pickJapaneseVoice<T extends VoiceLike>(voices: readonly T[]): T | null {
+export function rankJapaneseVoices<T extends VoiceLike>(voices: readonly T[]): T[] {
   const ja = voices.filter((v) => /^ja([-_]|$)/i.test(v.lang));
-  if (!ja.length) return null;
+  if (!ja.length) return [];
   const score = (v: T): number => {
     let s = 0;
     if (NOVELTY_VOICE.test(v.name)) s -= 120;
@@ -51,16 +58,23 @@ export function pickJapaneseVoice<T extends VoiceLike>(voices: readonly T[]): T 
     if (v.localService && !/google|natural|neural/i.test(v.name)) s += 2;
     return s;
   };
-  let best = ja[0];
-  let bestScore = score(best);
-  for (let i = 1; i < ja.length; i++) {
-    const sc = score(ja[i]);
-    if (sc > bestScore) {
-      best = ja[i];
-      bestScore = sc;
-    }
-  }
-  return best;
+  return [...ja].sort((a, b) => score(b) - score(a));
+}
+
+export function pickJapaneseVoice<T extends VoiceLike>(voices: readonly T[]): T | null {
+  return rankJapaneseVoices(voices)[0] ?? null;
+}
+
+/**
+ * Formats a reading for Web Speech synthesis.
+ * Normalizes to NFC and appends a Japanese period to short isolated kana (≤ 3 chars) so
+ * TTS phonemizers flush their buffer cleanly instead of silently dropping single voiced kana.
+ */
+export function speechText(reading: string): string {
+  const s = reading.normalize('NFC').trim();
+  if (!s) return '';
+  if ([...s].length <= 3 && !/[。！？.!?]$/.test(s)) return `${s}。`;
+  return s;
 }
 
 function notifyChange(): void {
@@ -84,14 +98,22 @@ export function setAudioEnabled(on: boolean): void {
 }
 
 function clipFor(reading: string): string | undefined {
-  return clips[reading] ?? clips[toHiragana(reading)];
+  const nfc = reading.normalize('NFC');
+  return clips[nfc] ?? clips[toHiragana(nfc)];
 }
 
 const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+function candidateVoices(): SpeechSynthesisVoice[] {
+  if (!hasSpeech()) return [];
+  const ranked = rankJapaneseVoices(speechSynthesis.getVoices());
+  if (!failedVoices.size) return ranked;
+  const working = ranked.filter((v) => !failedVoices.has(voiceKey(v)));
+  return working.length ? working : ranked;
+}
+
 function refreshVoice(): SpeechSynthesisVoice | null {
-  if (!hasSpeech()) return null;
-  const v = pickJapaneseVoice(speechSynthesis.getVoices());
+  const v = candidateVoices()[0] ?? null;
   if (v && v !== jaVoice) {
     jaVoice = v;
     voicesTried = true;
@@ -144,7 +166,7 @@ export function loadVoices(): Promise<SpeechSynthesisVoice | null> {
 export function canPlay(reading: string): boolean {
   if (!enabled || !reading) return false;
   if (clipFor(reading)) return true;
-  if (!jaVoice && hasSpeech()) jaVoice = pickJapaneseVoice(speechSynthesis.getVoices());
+  if (!jaVoice && hasSpeech()) jaVoice = candidateVoices()[0] ?? null;
   return !!jaVoice;
 }
 
@@ -168,7 +190,7 @@ export function stop(): void {
   if (audioEl) {
     try {
       audioEl.pause();
-      audioEl.currentTime = 0;
+      if (audioEl.readyState > 0) audioEl.currentTime = 0;
     } catch {
       // ignore
     }
@@ -186,6 +208,7 @@ function playClip(url: string, token: number): Promise<'ok' | 'blocked' | 'faile
       el.removeEventListener('ended', onEnd);
       el.removeEventListener('error', onErr);
       el.removeEventListener('pause', onPause);
+      if (res === 'failed' && lastClipUrl === url) lastClipUrl = '';
       resolve(res);
     };
     audioEl ??= new Audio();
@@ -201,8 +224,12 @@ function playClip(url: string, token: number): Promise<'ok' | 'blocked' | 'faile
     el.addEventListener('pause', onPause);
     try {
       el.pause();
-      el.src = url;
-      el.currentTime = 0;
+      if (lastClipUrl === url && el.readyState >= 1) {
+        el.currentTime = 0;
+      } else {
+        el.src = url;
+        lastClipUrl = url;
+      }
       const p = el.play();
       if (p) {
         p.catch((e) => finish(e instanceof DOMException && e.name === 'NotAllowedError' ? 'blocked' : 'failed'));
@@ -213,43 +240,48 @@ function playClip(url: string, token: number): Promise<'ok' | 'blocked' | 'faile
   });
 }
 
-function speakAsync(text: string, token: number): Promise<boolean> {
-  if (!hasSpeech() || token !== playToken) return Promise.resolve(false);
-  const voice = jaVoice ?? refreshVoice();
-  if (!voice) return Promise.resolve(false);
+function speakWithVoice(spoken: string, voice: SpeechSynthesisVoice, token: number): Promise<'ok' | 'cancelled' | 'error'> {
+  if (!hasSpeech() || token !== playToken) return Promise.resolve('cancelled');
   return new Promise((resolve) => {
     let done = false;
     let guard: ReturnType<typeof setTimeout> | null = null;
     let delayTimer: ReturnType<typeof setTimeout> | null = null;
     let u: SpeechSynthesisUtterance | null = null;
-    const finish = (ok: boolean) => {
+    const finish = (res: 'ok' | 'cancelled' | 'error') => {
       if (done) return;
       done = true;
       if (guard) clearTimeout(guard);
       if (delayTimer) clearTimeout(delayTimer);
       if (u && activeUtterance === u) activeUtterance = null;
-      resolve(ok);
+      resolve(res);
     };
     const start = () => {
       if (done || token !== playToken) {
-        finish(false);
+        finish('cancelled');
         return;
       }
       // Guard against browsers where SpeechSynthesisUtterance.onend occasionally fails to fire.
-      const maxMs = Math.min(5500, Math.max(1500, text.length * 420));
-      guard = setTimeout(() => finish(token === playToken), maxMs);
+      const maxMs = Math.min(5500, Math.max(1500, spoken.length * 420));
+      guard = setTimeout(() => finish(token === playToken ? 'ok' : 'cancelled'), maxMs);
       try {
         if (speechSynthesis.paused) speechSynthesis.resume();
-        u = new SpeechSynthesisUtterance(text);
+        u = new SpeechSynthesisUtterance(spoken);
         u.voice = voice;
         u.lang = voice.lang || 'ja-JP';
         u.rate = 0.92;
-        u.onend = () => finish(token === playToken);
-        u.onerror = () => finish(false);
+        u.onend = () => finish(token === playToken ? 'ok' : 'cancelled');
+        u.onerror = (e?: SpeechSynthesisErrorEvent) => {
+          const code = e?.error;
+          if (token !== playToken || code === 'canceled' || code === 'interrupted') {
+            finish('cancelled');
+          } else {
+            finish('error');
+          }
+        };
         activeUtterance = u;
         speechSynthesis.speak(u);
       } catch {
-        finish(false);
+        finish('error');
       }
     };
     // Allow macOS AVSpeechSynthesizer to settle after a real cancel() before speaking again.
@@ -262,12 +294,34 @@ function speakAsync(text: string, token: number): Promise<boolean> {
   });
 }
 
+async function speakAsync(text: string, token: number): Promise<boolean> {
+  if (!hasSpeech() || token !== playToken) return false;
+  const spoken = speechText(text);
+  if (!spoken) return false;
+  const voices = candidateVoices();
+  if (!voices.length && jaVoice) voices.push(jaVoice);
+  if (!voices.length) return false;
+
+  const maxTries = Math.min(2, voices.length);
+  for (let i = 0; i < maxTries; i++) {
+    const voice = voices[i];
+    if (voice !== jaVoice) jaVoice = voice;
+    const res = await speakWithVoice(spoken, voice, token);
+    if (res === 'ok') return true;
+    if (res === 'cancelled' || token !== playToken) return false;
+    failedVoices.add(voiceKey(voice));
+  }
+  return false;
+}
+
 export function speak(text: string): boolean {
   if (!hasSpeech()) return false;
+  const spoken = speechText(text);
+  if (!spoken) return false;
   const voice = jaVoice ?? refreshVoice();
   if (!voice) return false;
   cancelSpeech();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(spoken);
   u.voice = voice;
   u.lang = voice.lang || 'ja-JP';
   u.rate = 0.92;
@@ -293,6 +347,7 @@ export function speak(text: string): boolean {
 export function _resetForTest(): void {
   clips = {};
   audioEl = null;
+  lastClipUrl = '';
   jaVoice = null;
   voicesTried = false;
   voicesPromise = null;
@@ -302,6 +357,7 @@ export function _resetForTest(): void {
   playToken = 0;
   activeUtterance = null;
   lastCancelAt = 0;
+  failedVoices.clear();
   changeListeners.clear();
 }
 
