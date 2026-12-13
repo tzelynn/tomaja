@@ -5,6 +5,7 @@
   import { playTap } from '../../audio/sfx';
   import Toma, { type Mood } from '../art/Toma.svelte';
   import ProgressBar from './ProgressBar.svelte';
+  import { shouldIgnoreShortcut } from '../keyboard';
   import { go } from '../router.svelte';
 
   let {
@@ -24,11 +25,21 @@
     stop();
     go('garden');
   }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (shouldIgnoreShortcut(e, { allowInInput: true })) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      leave();
+    }
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div class="shell">
   <header>
-    <button class="close" aria-label="Leave and go back to the garden" onclick={leave}>
+    <button class="close" aria-label="Leave and go back to the garden" title="Back to the garden (Esc)" onclick={leave}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
       </svg>

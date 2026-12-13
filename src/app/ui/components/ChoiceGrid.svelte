@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Option } from '../../engine/exercises';
+  import { shouldIgnoreShortcut } from '../keyboard';
   let {
     options,
     answer,
@@ -9,10 +10,13 @@
   }: { options: Option[]; answer: number; picked?: number | null; disabled?: boolean; onpick: (i: number) => void } = $props();
 
   function onkeydown(e: KeyboardEvent) {
-    const n = Number(e.key);
-    if (!disabled && n >= 1 && n <= options.length) {
-      e.preventDefault();
-      onpick(n - 1);
+    if (disabled || shouldIgnoreShortcut(e)) return;
+    if (e.key >= '1' && e.key <= '9') {
+      const n = Number(e.key);
+      if (n <= options.length) {
+        e.preventDefault();
+        onpick(n - 1);
+      }
     }
   }
 </script>

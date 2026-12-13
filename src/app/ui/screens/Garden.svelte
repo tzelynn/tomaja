@@ -11,11 +11,13 @@
   import ItemDetail from '../components/ItemDetail.svelte';
   import Sheet from '../components/Sheet.svelte';
   import WeekStrip from '../components/WeekStrip.svelte';
+  import { handleVerticalArrowNav, isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import { go } from '../router.svelte';
 
   let now = $state(new Date());
   let selected = $state<ItemId | null>(null);
   let sheetOpen = $state(false);
+  let ctaEl = $state<HTMLDivElement>();
 
   // Refresh "now" when the tab comes back so due counts are current.
   $effect(() => {
@@ -31,6 +33,30 @@
     return new Set(app.progress.days);
   });
   const firstRun = $derived((app.version, app.progress.items.size === 0));
+  const canPlant = $derived(action.kind === 'plant' || (action.kind === 'water' && !!action.canPlant));
+  const canWater = $derived(action.kind === 'water' || action.canWater);
+
+  function primaryAction() {
+    if (action.kind === 'water') go('water');
+    else if (action.kind === 'plant') go('plant');
+    else if (action.canWater) go('water');
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (sheetOpen || shouldIgnoreShortcut(e)) return;
+    if (ctaEl?.contains(document.activeElement) && handleVerticalArrowNav(e, ctaEl)) return;
+    const key = e.key.toLowerCase();
+    if (key === 'p' && canPlant) {
+      e.preventDefault();
+      go('plant');
+    } else if (key === 'w' && canWater) {
+      e.preventDefault();
+      go('water');
+    } else if ((e.key === 'Enter' || e.key === ' ') && !isInteractiveTarget(e.target) && (canPlant || canWater)) {
+      e.preventDefault();
+      primaryAction();
+    }
+  }
 
   const beds = $derived.by(() => {
     app.version;
@@ -69,6 +95,8 @@
   }
 </script>
 
+<svelte:window {onkeydown} />
+
 <div class="garden">
   <header class="top">
     <h1 class="sr-only">Your garden</h1>
@@ -85,14 +113,19 @@
   <section class="hero" aria-live="polite">
     <Toma mood={action.kind === 'rest' ? 'sleepy' : 'idle'} size={firstRun ? 128 : 96} />
     <p class="bubble">{line}</p>
-    <div class="cta">
+    <div class="cta" bind:this={ctaEl}>
       {#if action.kind === 'water'}
-        <Button wide variant="leaf" onclick={() => go('water')}>Water {action.due} plant{action.due === 1 ? '' : 's'}</Button>
+        <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>Water {action.due} plant{action.due === 1 ? '' : 's'}</Button>
         {#if action.canPlant}
-          <Button wide variant="quiet" onclick={() => go('plant')}>Plant new seeds</Button>
+          <Button wide variant="quiet" shortcut="P" onclick={() => go('plant')}>Plant new seeds</Button>
         {/if}
       {:else if action.kind === 'plant'}
-        <Button wide onclick={() => go('plant')}>{firstRun ? 'Plant your first seeds' : 'Plant new seeds'}</Button>
+        <Button wide shortcut="P" onclick={() => go('plant')}>{firstRun ? 'Plant your first seeds' : 'Plant new seeds'}</Button>
+        {#if action.canWater}
+          <Button wide variant="quiet" shortcut="W" onclick={() => go('water')}>Water your garden</Button>
+        {/if}
+      {:else if action.canWater}
+        <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>Water your garden</Button>
       {/if}
     </div>
   </section>

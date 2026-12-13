@@ -1,5 +1,6 @@
 <script lang="ts">
   import { playTilePlace, playTileRemove } from '../../audio/sfx';
+  import { isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
 
   let {
     tiles,
@@ -22,6 +23,12 @@
     chosen = [];
   });
 
+  function keyFor(i: number): string {
+    if (i < 9) return String(i + 1);
+    if (i === 9) return '0';
+    return '';
+  }
+
   function add(i: number) {
     if (disabled || chosen.includes(i)) return;
     playTilePlace();
@@ -34,17 +41,40 @@
     chosen = chosen.filter((_, p) => p !== pos);
   }
 
+  function clearAll() {
+    if (disabled || !chosen.length) return;
+    playTileRemove();
+    chosen = [];
+  }
+
   function submit() {
     if (disabled || !chosen.length) return;
     onsubmit(chosen.map((i) => tiles[i]));
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (disabled) return;
+    if (disabled || shouldIgnoreShortcut(e)) return;
+    if (e.key >= '1' && e.key <= '9') {
+      const idx = Number(e.key) - 1;
+      if (idx < tiles.length && !chosen.includes(idx)) {
+        e.preventDefault();
+        add(idx);
+      }
+      return;
+    }
+    if (e.key === '0' && tiles.length >= 10 && !chosen.includes(9)) {
+      e.preventDefault();
+      add(9);
+      return;
+    }
     if (e.key === 'Backspace' && chosen.length > 0) {
       e.preventDefault();
-      remove(chosen.length - 1);
-    } else if (e.key === 'Enter' && chosen.length > 0 && !(e.target instanceof HTMLButtonElement)) {
+      if (e.shiftKey) clearAll();
+      else remove(chosen.length - 1);
+    } else if (e.key === 'Delete' && chosen.length > 0) {
+      e.preventDefault();
+      clearAll();
+    } else if (e.key === 'Enter' && chosen.length > 0 && !isInteractiveTarget(e.target)) {
       e.preventDefault();
       submit();
     }
@@ -58,16 +88,28 @@
     {#each chosen as i, pos (i)}
       <button class="tile placed" lang="ja" {disabled} onclick={() => remove(pos)} aria-label="Remove {tiles[i]}">{tiles[i]}</button>
     {:else}
-      <span class="hint muted">Tap tiles below in order</span>
+      <span class="hint touch-hint muted">Tap tiles below in order</span>
+      <span class="hint kbd-hint muted">Press 1–{Math.min(tiles.length, 9)} in order · ⌫ undo · ↵ check</span>
     {/each}
   </div>
   <div class="pool" class:spaced role="group" aria-label="Tiles">
     {#each tiles as t, i}
       {@const used = chosen.includes(i)}
-      <button class="tile" class:used lang="ja" disabled={used || disabled} onclick={() => add(i)}>{t}</button>
+      <button
+        class="tile pool-tile"
+        class:used
+        lang="ja"
+        data-key={keyFor(i) || undefined}
+        aria-label={t}
+        disabled={used || disabled}
+        onclick={() => add(i)}>{t}</button
+      >
     {/each}
   </div>
-  <button class="check" disabled={disabled || !chosen.length} onclick={submit}>Check</button>
+  <button class="check" disabled={disabled || !chosen.length} onclick={submit}>
+    Check
+    <kbd class="kbd" aria-hidden="true">↵</kbd>
+  </button>
 </div>
 
 <style>
@@ -103,6 +145,9 @@
     font-size: var(--text-s);
     font-weight: 600;
   }
+  .touch-hint {
+    display: none;
+  }
   .pool {
     display: flex;
     flex-wrap: wrap;
@@ -110,6 +155,7 @@
     justify-content: center;
   }
   .tile {
+    position: relative;
     min-width: 52px;
     min-height: 52px;
     padding: 0 var(--space-3);
@@ -120,6 +166,31 @@
     font-weight: 700;
     box-shadow: 0 3px 0 var(--cream-deep);
     transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .pool-tile[data-key] {
+    min-width: 60px;
+    min-height: 56px;
+    padding: 6px var(--space-3) 4px 24px;
+  }
+  .pool-tile[data-key]::before {
+    content: attr(data-key);
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--cream-deep);
+    background: var(--cream);
+    display: grid;
+    place-items: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    line-height: 1;
+  }
+  .pool-tile.used::before {
+    opacity: 0;
   }
   @media (hover: hover) {
     .tile:hover:not(:disabled) {
@@ -156,7 +227,26 @@
     font-weight: 800;
     font-size: var(--text-m);
     box-shadow: 0 4px 0 #1f532c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+  }
+  .kbd {
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: var(--white);
   }
   .check:active:not(:disabled) {
     transform: translateY(3px);
@@ -166,6 +256,21 @@
     opacity: 0.4;
     box-shadow: none;
     cursor: default;
+  }
+  @media (hover: none) {
+    .kbd-hint,
+    .kbd,
+    .pool-tile[data-key]::before {
+      display: none;
+    }
+    .touch-hint {
+      display: inline;
+    }
+    .pool-tile[data-key] {
+      min-width: 52px;
+      min-height: 52px;
+      padding: 0 var(--space-3);
+    }
   }
   @keyframes pop {
     from {

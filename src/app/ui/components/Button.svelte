@@ -8,6 +8,7 @@
     disabled = false,
     wide = false,
     silent = false,
+    shortcut,
     onclick,
     children,
     ...rest
@@ -17,6 +18,7 @@
     disabled?: boolean;
     wide?: boolean;
     silent?: boolean;
+    shortcut?: string;
     onclick?: (e: MouseEvent) => void;
     children: Snippet;
     [k: string]: unknown;
@@ -28,7 +30,10 @@
   }
 </script>
 
-<button class="btn {variant}" class:wide {type} {disabled} onclick={handleClick} {...rest}>{@render children()}</button>
+<button class="btn {variant}" class:wide {type} {disabled} onclick={handleClick} {...rest}>
+  {@render children()}
+  {#if shortcut}<kbd class="kbd" aria-hidden="true">{shortcut}</kbd>{/if}
+</button>
 
 <style>
   .btn {
@@ -100,5 +105,35 @@
     cursor: default;
     box-shadow: none;
     transform: none;
+  }
+  .kbd {
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    letter-spacing: 0;
+  }
+  .primary .kbd,
+  .leaf .kbd {
+    background: rgba(0, 0, 0, 0.24);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: var(--white);
+  }
+  .quiet .kbd,
+  .danger .kbd {
+    background: var(--cream);
+    border: 1.5px solid var(--cream-deep);
+    color: var(--ink-soft);
+  }
+  @media (hover: none) {
+    .kbd {
+      display: none;
+    }
   }
 </style>

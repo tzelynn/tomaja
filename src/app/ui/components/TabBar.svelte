@@ -1,17 +1,30 @@
 <script lang="ts">
+  import { shouldIgnoreShortcut } from '../keyboard';
   import { go, router, type Route } from '../router.svelte';
-  const tabs: { route: Route; label: string; icon: string }[] = [
-    { route: 'garden', label: 'Garden', icon: 'M12 21v-7m0 0c-4 0-6-3-6-6 3 0 6 2 6 6zm0 0c0-4 3-6 6-6 0 3-2 6-6 6z' },
-    { route: 'catalogue', label: 'Catalogue', icon: 'M5 4h10l4 4v12H5zM9 9h6M9 13h6M9 17h4' },
-    { route: 'basket', label: 'Basket', icon: 'M4 10h16l-2 9H6zM8 10l4-6 4 6' },
-    { route: 'settings', label: 'Settings', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2' },
+  const tabs: { route: Route; label: string; key: string; icon: string }[] = [
+    { route: 'garden', label: 'Garden', key: 'g', icon: 'M12 21v-7m0 0c-4 0-6-3-6-6 3 0 6 2 6 6zm0 0c0-4 3-6 6-6 0 3-2 6-6 6z' },
+    { route: 'catalogue', label: 'Catalogue', key: 'c', icon: 'M5 4h10l4 4v12H5zM9 9h6M9 13h6M9 17h4' },
+    { route: 'basket', label: 'Basket', key: 'b', icon: 'M4 10h16l-2 9H6zM8 10l4-6 4 6' },
+    { route: 'settings', label: 'Settings', key: 's', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2' },
   ];
+
+  function onkeydown(e: KeyboardEvent) {
+    if (shouldIgnoreShortcut(e)) return;
+    const hit = tabs.find((t) => t.key === e.key.toLowerCase());
+    if (hit) {
+      e.preventDefault();
+      go(hit.route);
+    }
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 <nav aria-label="Main">
   {#each tabs as t}
     <a
       href={t.route === 'garden' ? '#/' : `#/${t.route}`}
+      title="{t.label} ({t.key.toUpperCase()})"
       aria-current={router.route === t.route ? 'page' : undefined}
       onclick={(e) => {
         e.preventDefault();

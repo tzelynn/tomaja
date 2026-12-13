@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAnswer, totalTomatoes, varieties } from '../../src/app/engine/rewards';
 import { stageOf, stageIndex, isWilting } from '../../src/app/engine/stage';
 import { availableOfKind, nextPacket, unitComplete } from '../../src/app/engine/unlocks';
-import { arrangeMixed, Lesson, lessonWarmups, MASTERY, MAX_ACTIVE, nextAction, Review, reviewSession } from '../../src/app/engine/queue';
+import { arrangeMixed, Lesson, lessonWarmups, MASTERY, MAX_ACTIVE, nextAction, practiceSession, Review, reviewSession } from '../../src/app/engine/queue';
 import { checkAnswer, matchMeaning, matchRomaji, rate } from '../../src/app/engine/grading';
 import { kanaDistractors, makeQuestion } from '../../src/app/engine/exercises';
 import { seeded } from '../../src/app/engine/rng';
@@ -167,19 +167,37 @@ describe('queue', () => {
     }
   });
 
-  it('home button: water when due, otherwise plant with no daily limit', async () => {
+  it('home button: water when due, otherwise plant with no daily limit, and watering stays available once planted', async () => {
     const s = await scheduler();
     const p = emptyProgress();
-    expect(nextAction(db, p, s, T0).kind).toBe('plant');
+    const first = nextAction(db, p, s, T0);
+    expect(first.kind).toBe('plant');
+    if (first.kind === 'plant') expect(first.canWater).toBe(false);
     await plant(p, ['h:あ', 'h:い', 'h:う', 'h:え', 'h:お', 'h:か', 'h:き', 'h:く', 'h:け', 'h:こ']);
     await plant(p, ['h:さ', 'h:し', 'h:す', 'h:せ', 'h:そ', 'h:た', 'h:ち', 'h:つ', 'h:て', 'h:と']);
-    expect(nextAction(db, p, s, T0).kind).toBe('plant');
+    const afterPlant = nextAction(db, p, s, T0);
+    expect(afterPlant.kind).toBe('plant');
+    if (afterPlant.kind === 'plant') expect(afterPlant.canWater).toBe(true);
     const later = new Date(T0.getTime() + 6 * DAY);
     const a = nextAction(db, p, s, later);
     expect(a.kind).toBe('water');
     // Planting stays available next to watering, however many are thirsty.
     if (a.kind === 'water') expect(a.canPlant).not.toBeNull();
     expect(reviewSession(db, p, s, later, seeded(2)).length).toBe(20);
+  });
+
+  it('practiceSession lets the learner water anytime, favouring soonest-due plants', async () => {
+    const p = emptyProgress();
+    expect(practiceSession(db, p, seeded(1))).toEqual([]);
+    const olderIds = ['h:あ', 'h:い', 'h:う', 'h:え', 'h:お'];
+    const newerIds = ['h:か', 'h:き', 'h:く', 'h:け', 'h:こ'];
+    await plant(p, olderIds, T0);
+    await plant(p, newerIds, new Date(T0.getTime() + 5 * DAY));
+    const all = practiceSession(db, p, seeded(2));
+    expect(all.sort()).toEqual([...olderIds, ...newerIds].sort());
+    // When capped, soonest-due items come first.
+    const capped = practiceSession(db, p, seeded(3), 5);
+    expect(capped.sort()).toEqual([...olderIds].sort());
   });
 });
 

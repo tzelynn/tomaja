@@ -44,3 +44,32 @@ test('every screen renders and the catalogue opens details', async ({ page }) =>
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByText('Plant label')).toBeVisible();
 });
+
+test('can choose between planting and watering anytime, even when nothing is due', async ({ page }) => {
+  await page.clock.install({ time: T0 });
+  await page.goto('/');
+
+  // Plant the first packet so there are 5 plants (none due until tomorrow).
+  await page.getByRole('button', { name: 'Plant your first seeds' }).click();
+  await playSession(page);
+
+  // End-of-round summary offers planting, watering, and returning to the garden.
+  await expect(page.getByRole('button', { name: 'Plant another packet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Water your garden' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the garden', exact: true }).click();
+
+  // Garden shows both choices even with 0 due items.
+  await expect(page.getByRole('button', { name: 'Plant new seeds' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Water your garden' })).toBeVisible();
+  const tomatoesBefore = await page.getByLabel(/\d+ tomatoes/).getAttribute('aria-label');
+
+  // Extra watering runs a full practice session without grinding tomatoes.
+  await page.getByRole('button', { name: 'Water your garden' }).click();
+  await expect(page.getByText('Extra watering — just for practice')).toBeVisible();
+  await playSession(page);
+  await expect(page.getByRole('heading', { name: 'All watered!' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Plant new seeds' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Water again' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the garden', exact: true }).click();
+  await expect(page.getByLabel(/\d+ tomatoes/)).toHaveAttribute('aria-label', tomatoesBefore!);
+});

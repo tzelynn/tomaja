@@ -17,21 +17,33 @@ export function dueItems(p: Progress, sched: Scheduler, now: Date, known?: (id: 
   return due.sort((a, b) => a.at - b.at).map((d) => d.id);
 }
 
+export function learnedItems(p: Progress, known?: (id: ItemId) => boolean): ItemId[] {
+  const out: ItemId[] = [];
+  for (const s of p.items.values()) {
+    if (s.lastReview <= 0) continue;
+    if (known && !known(s.itemId)) continue;
+    out.push(s.itemId);
+  }
+  return out;
+}
+
 export type Action =
   | { kind: 'water'; due: number; canPlant: NextPacket | null }
-  | { kind: 'plant'; packet: NextPacket }
-  | { kind: 'rest'; reason: 'done' };
+  | { kind: 'plant'; packet: NextPacket; canWater: boolean }
+  | { kind: 'rest'; reason: 'done'; canWater: boolean };
 
 /**
- * The home button (spec §7.1): thirsty plants first, but new seeds are never rationed:
- * there is no daily limit, so a learner can keep planting as long as they like.
+ * The home actions (spec §7.1): thirsty plants first, new seeds are never rationed,
+ * and watering (extra practice when nothing is due) stays available once any plant is planted.
  */
 export function nextAction(db: ContentDb, p: Progress, sched: Scheduler, now: Date): Action {
-  const due = dueItems(p, sched, now, (id) => db.entries.has(id)).length;
+  const known = (id: ItemId) => db.entries.has(id);
+  const due = dueItems(p, sched, now, known).length;
   const packet = nextPacket(db, p);
   if (due > 0) return { kind: 'water', due, canPlant: packet };
-  if (packet) return { kind: 'plant', packet };
-  return { kind: 'rest', reason: 'done' };
+  const canWater = learnedItems(p, known).length > 0;
+  if (packet) return { kind: 'plant', packet, canWater };
+  return { kind: 'rest', reason: 'done', canWater };
 }
 
 /**
@@ -57,6 +69,24 @@ export function lessonWarmups(db: ContentDb, p: Progress, items: ItemId[], rng: 
 export function reviewSession(db: ContentDb, p: Progress, sched: Scheduler, now: Date, rng: Rng): ItemId[] {
   const chosen = dueItems(p, sched, now, (id) => db.entries.has(id)).slice(0, REVIEW_SESSION_MAX);
   return arrangeMixed(db, chosen, rng);
+}
+
+/**
+ * Extra watering when nothing is due yet: up to 20 learned plants, favouring those
+ * closest to coming due (grouped by due day, randomised within each day for variety),
+ * then mixed so kinds interleave and confusables stay apart.
+ */
+export function practiceSession(db: ContentDb, p: Progress, rng: Rng, limit = REVIEW_SESSION_MAX): ItemId[] {
+  const DAY = 86_400_000;
+  const pool: { id: ItemId; dayBucket: number; tie: number }[] = [];
+  for (const s of p.items.values()) {
+    if (s.lastReview <= 0) continue;
+    if (!db.entries.has(s.itemId)) continue;
+    pool.push({ id: s.itemId, dayBucket: Math.floor(Date.parse(s.card.dueAt) / DAY), tie: rng() });
+  }
+  if (!pool.length) return [];
+  pool.sort((a, b) => a.dayBucket - b.dayBucket || a.tie - b.tie);
+  return arrangeMixed(db, pool.slice(0, limit).map((x) => x.id), rng);
 }
 
 export function arrangeMixed(db: ContentDb, ids: ItemId[], rng: Rng): ItemId[] {

@@ -8,7 +8,7 @@
   import { playComplete } from '../../audio/sfx';
   import { makeQuestion, type Question } from '../../engine/exercises';
   import type { AnswerResult } from '../../engine/grading';
-  import { Lesson, lessonWarmups } from '../../engine/queue';
+  import { dueItems, learnedItems, Lesson, lessonWarmups } from '../../engine/queue';
   import { applyAnswer, totalTomatoes, varieties } from '../../engine/rewards';
   import { newlyUnlocked, nextPacket } from '../../engine/unlocks';
   import type { Progress } from '../../engine/progress';
@@ -21,6 +21,7 @@
   import IntroCard from '../components/IntroCard.svelte';
   import QuestionView from '../components/QuestionView.svelte';
   import SessionShell from '../components/SessionShell.svelte';
+  import { focusFirstButton, handleVerticalArrowNav, isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import { go } from '../router.svelte';
 
   let lesson = $state.raw<Lesson | null>(null);
@@ -29,6 +30,7 @@
   let mood = $state<Mood>('idle');
   let summary = $state.raw<null | { planted: ItemId[]; tomatoes: number; unlocked: ItemId[]; newVarieties: string[] }>(null);
   let nothing = $state(false);
+  let actionsEl = $state<HTMLDivElement>();
   const rng = Math.random;
 
   async function start() {
@@ -119,6 +121,32 @@
   });
   // No daily limit: another packet is offered whenever there is one.
   const canPlantMore = $derived((app.version, !!summary && !!nextPacket(app.content, app.progress)));
+  const dueCount = $derived((app.version, dueItems(app.progress, app.sched, new Date(), (id) => app.content.entries.has(id)).length));
+  const canWater = $derived((app.version, learnedItems(app.progress, (id) => app.content.entries.has(id)).length > 0));
+  const waterLabel = $derived(dueCount > 0 ? `Water ${dueCount} plant${dueCount === 1 ? '' : 's'}` : 'Water your garden');
+
+  $effect(() => {
+    if ((summary || nothing) && actionsEl) focusFirstButton(actionsEl);
+  });
+
+  function onkeydown(e: KeyboardEvent) {
+    if ((!summary && !nothing) || shouldIgnoreShortcut(e)) return;
+    if (handleVerticalArrowNav(e, actionsEl)) return;
+    const key = e.key.toLowerCase();
+    if (key === 'p' && canPlantMore) {
+      e.preventDefault();
+      void start();
+    } else if (key === 'w' && canWater) {
+      e.preventDefault();
+      go('water');
+    } else if (key === 'g') {
+      e.preventDefault();
+      go('garden');
+    } else if ((e.key === 'Enter' || e.key === ' ') && !isInteractiveTarget(e.target)) {
+      e.preventDefault();
+      actionsEl?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.click();
+    }
+  }
   const label = (id: ItemId) => {
     const it = app.item(id);
     if (!it) return id;
@@ -126,12 +154,19 @@
   };
 </script>
 
+<svelte:window {onkeydown} />
+
 <SessionShell progress={summary ? 1 : lessonProgress} {mood} label="Lesson progress" streak={summary ? 0 : streak}>
   {#if nothing}
     <div class="center">
       <Toma mood="sleepy" size={120} />
       <p>Every seed is planted. Your garden is full!</p>
-      <Button onclick={() => go('garden')}>Back to the garden</Button>
+      <div class="actions wide-actions" bind:this={actionsEl}>
+        {#if canWater}
+          <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>{waterLabel}</Button>
+        {/if}
+        <Button wide variant={canWater ? 'quiet' : 'primary'} shortcut="G" onclick={() => go('garden')}>Back to the garden</Button>
+      </div>
     </div>
   {:else if summary}
     <div class="summary">
@@ -169,12 +204,18 @@
           {#if summary.unlocked.length > 12}<p class="muted">and {summary.unlocked.length - 12} more</p>{/if}
         </div>
       {/if}
-      <div class="actions">
+      <div class="actions" bind:this={actionsEl}>
         {#if canPlantMore}
-          <Button wide onclick={() => start()}>Plant another packet</Button>
-          <Button wide variant="quiet" onclick={() => go('garden')}>Back to the garden</Button>
+          <Button wide shortcut="P" onclick={() => start()}>Plant another packet</Button>
+          {#if canWater}
+            <Button wide variant={dueCount > 0 ? 'leaf' : 'quiet'} shortcut="W" onclick={() => go('water')}>{waterLabel}</Button>
+          {/if}
+          <Button wide variant="quiet" shortcut="G" onclick={() => go('garden')}>Back to the garden</Button>
         {:else}
-          <Button wide onclick={() => go('garden')}>Back to the garden</Button>
+          {#if canWater}
+            <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>{waterLabel}</Button>
+          {/if}
+          <Button wide variant={canWater ? 'quiet' : 'primary'} shortcut="G" onclick={() => go('garden')}>Back to the garden</Button>
         {/if}
       </div>
     </div>
@@ -303,6 +344,9 @@
     display: grid;
     gap: var(--space-3);
     padding-top: var(--space-2);
+  }
+  .wide-actions {
+    width: 100%;
   }
   @keyframes stepIn {
     from {

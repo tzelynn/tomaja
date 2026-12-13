@@ -5,11 +5,19 @@
   import { app } from '../../store/progress.svelte';
   import ItemDetail from '../components/ItemDetail.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import { shouldIgnoreShortcut } from '../keyboard';
 
   type Tab = 'hira' | 'kata' | 'words' | 'grammar';
+  const TABS: [Tab, string][] = [
+    ['hira', 'ひらがな'],
+    ['kata', 'カタカナ'],
+    ['words', 'Words'],
+    ['grammar', 'Grammar'],
+  ];
   let tab = $state<Tab>('hira');
   let selected = $state<ItemId | null>(null);
   let open = $state(false);
+  let tablistEl = $state<HTMLDivElement>();
 
   $effect(() => {
     void app.loadAllUnits();
@@ -59,13 +67,58 @@
     selected = item.id;
     open = true;
   }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (open || shouldIgnoreShortcut(e)) return;
+    if (e.key >= '1' && e.key <= '4') {
+      e.preventDefault();
+      tab = TABS[Number(e.key) - 1][0];
+    }
+  }
+
+  function onTabKeydown(e: KeyboardEvent) {
+    const idx = TABS.findIndex(([k]) => k === tab);
+    let next = idx;
+    if (e.key === 'ArrowRight') next = (idx + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TABS.length - 1;
+    else return;
+    e.preventDefault();
+    tab = TABS[next][0];
+    tablistEl?.querySelectorAll<HTMLButtonElement>('button[role="tab"]')[next]?.focus();
+  }
+
+  function onGridKeydown(e: KeyboardEvent) {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const cell = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button.cell');
+    const rowEl = cell?.closest('.row');
+    const tableEl = rowEl?.closest('.table');
+    if (!cell || !rowEl || !tableEl) return;
+    const rows = [...tableEl.querySelectorAll<HTMLElement>('.row')];
+    const r = rows.indexOf(rowEl as HTMLElement);
+    const cells = [...rowEl.children] as HTMLElement[];
+    const c = cells.indexOf(cell);
+    const dr = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    const dc = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    for (let nr = r + dr, nc = c + dc; nr >= 0 && nr < rows.length && nc >= 0 && nc < 5; nr += dr, nc += dc) {
+      const target = rows[nr].children[nc];
+      if (target instanceof HTMLButtonElement) {
+        e.preventDefault();
+        target.focus();
+        return;
+      }
+    }
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div class="catalogue">
   <h1>Seed catalogue</h1>
-  <div class="tabs" role="tablist" aria-label="Catalogue sections">
-    {#each [['hira', 'ひらがな'], ['kata', 'カタカナ'], ['words', 'Words'], ['grammar', 'Grammar']] as [key, label]}
-      <button role="tab" aria-selected={tab === key} lang={key === 'hira' || key === 'kata' ? 'ja' : 'en'} onclick={() => (tab = key as Tab)}>{label}</button>
+  <div class="tabs" bind:this={tablistEl} role="tablist" aria-label="Catalogue sections">
+    {#each TABS as [key, label]}
+      <button role="tab" aria-selected={tab === key} lang={key === 'hira' || key === 'kata' ? 'ja' : 'en'} onclick={() => (tab = key)} onkeydown={onTabKeydown}>{label}</button>
     {/each}
   </div>
 
@@ -81,7 +134,7 @@
         <div class="row" role="row">
           {#each row as k}
             {#if k}
-              <button class="cell st-{stage(k.id)}" class:wilt={wilt(k.id)} role="gridcell" onclick={() => show(k)} aria-label="{k.char} {k.romaji}, {STAGE_LABELS[stage(k.id)]}">
+              <button class="cell st-{stage(k.id)}" class:wilt={wilt(k.id)} role="gridcell" onclick={() => show(k)} onkeydown={onGridKeydown} aria-label="{k.char} {k.romaji}, {STAGE_LABELS[stage(k.id)]}">
                 <span lang="ja" class="c">{k.char}</span><span class="r">{k.romaji}</span>
               </button>
             {:else}

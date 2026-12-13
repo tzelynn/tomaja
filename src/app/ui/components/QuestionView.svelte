@@ -8,6 +8,7 @@
   import { play, stop } from '../../audio/play';
   import { playCorrect, playRetry, playWrong } from '../../audio/sfx';
   import { app } from '../../store/progress.svelte';
+  import { isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import ChoiceGrid from './ChoiceGrid.svelte';
   import RomajiInput from './RomajiInput.svelte';
   import TileBuilder from './TileBuilder.svelte';
@@ -43,6 +44,7 @@
   let retryMsg = $state(false);
   let shakeTick = $state(0);
   let autoPaused = $state(false);
+  let revealEl = $state<HTMLDivElement>();
 
   let promptTimer: ReturnType<typeof setTimeout> | null = null;
   let revealTimer: ReturnType<typeof setTimeout> | null = null;
@@ -180,10 +182,35 @@
     finish(checkAnswer(q, answer));
   }
 
+  $effect(() => {
+    if (finished !== null && revealEl) {
+      revealEl.querySelector<HTMLButtonElement>('button.btn')?.focus({ preventScroll: true });
+    }
+  });
+
   function onkeydown(e: KeyboardEvent) {
-    if (finished !== null && (e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+    if (shouldIgnoreShortcut(e)) return;
+    const key = e.key.toLowerCase();
+    if (finished !== null) {
+      if ((e.key === 'Enter' || e.key === ' ') && !isInteractiveTarget(e.target)) {
+        e.preventDefault();
+        next();
+      } else if (key === 'r' && q.revealAudio) {
+        e.preventDefault();
+        pauseAutoAdvance();
+        void play(q.revealAudio);
+      }
+      return;
+    }
+    if (q.type === 'type') return;
+    if ((key === 'h' || e.key === '?') && hintAllowed && hint && !showHint) {
       e.preventDefault();
-      next();
+      showHint = true;
+      usedHint = true;
+    } else if (key === 'r' && q.prompt.audio) {
+      e.preventDefault();
+      cancelPromptAudio();
+      void play(q.prompt.audio);
     }
   }
 </script>
@@ -201,7 +228,7 @@
   <div class="prompt" class:listen={q.prompt.listen}>
     {#if q.prompt.listen}
       <SpeakerButton reading={q.prompt.audio ?? ''} size={96} label="Play the sound again" onplay={cancelPromptAudio} />
-      <p class="listen-hint muted">Tap to hear again</p>
+      <p class="listen-hint muted">Tap to hear again <kbd class="kbd-inline" aria-hidden="true">R</kbd></p>
     {:else if q.prompt.sentence}
       <p class="sentence" lang="ja">
         {#each q.prompt.sentence.tiles as t, i}
@@ -256,7 +283,7 @@
           onclick={() => {
             showHint = true;
             usedHint = true;
-          }}>Peek at the plant label</button
+          }}>Peek at the plant label <kbd class="kbd-inline" aria-hidden="true">H</kbd></button
         >
       {/if}
     </div>
@@ -264,7 +291,7 @@
 </section>
 
 {#if finished !== null}
-  <div class="reveal" class:right={finished} role="status" aria-live="polite">
+  <div class="reveal" bind:this={revealEl} class:right={finished} role="status" aria-live="polite">
     <div class="reveal-inner">
       <div class="reveal-head">
         <span class="badge" aria-hidden="true">
@@ -283,7 +310,7 @@
         </div>
         <SpeakerButton reading={q.revealAudio} size={46} onplay={pauseAutoAdvance} />
       </div>
-      <Button wide variant={finished ? 'leaf' : 'primary'} onclick={next}>Continue</Button>
+      <Button wide variant={finished ? 'leaf' : 'primary'} onclick={next} shortcut="↵">Continue</Button>
     </div>
   </div>
 {/if}
@@ -380,6 +407,30 @@
     min-height: var(--tap);
     font-weight: 700;
     font-size: var(--text-s);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .kbd-inline {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 5px;
+    border: 1.5px solid var(--cream-deep);
+    background: var(--white);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+  }
+  @media (hover: none) {
+    .kbd-inline {
+      display: none;
+    }
   }
   .hint {
     background: var(--sun-soft);

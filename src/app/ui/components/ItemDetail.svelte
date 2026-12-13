@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { ItemId } from '../../../shared/content-types';
   import { readingOf } from '../../../shared/content-types';
+  import { play } from '../../audio/play';
   import { app } from '../../store/progress.svelte';
   import { isWilting, stageOf, STAGE_LABELS } from '../../engine/stage';
   import Plant from '../art/Plant.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
   import StrokeOrder from './StrokeOrder.svelte';
+  import { shouldIgnoreShortcut } from '../keyboard';
 
   let { id }: { id: ItemId } = $props();
   const item = $derived((app.contentVersion, app.item(id)));
@@ -17,7 +19,17 @@
     const days = Math.ceil((due.getTime() - Date.now()) / 86_400_000);
     return days <= 0 ? 'Thirsty now' : days === 1 ? 'Needs water tomorrow' : `Needs water in ${days} days`;
   });
+
+  function onkeydown(e: KeyboardEvent) {
+    if (!item || shouldIgnoreShortcut(e, { allowInDialog: true })) return;
+    if (e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      void play(readingOf(item));
+    }
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 {#if item}
   <div class="detail">

@@ -3,6 +3,7 @@
   import type { Item } from '../../../shared/content-types';
   import { readingOf } from '../../../shared/content-types';
   import { play, stop } from '../../audio/play';
+  import { isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import Button from './Button.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
   import StrokeOrder from './StrokeOrder.svelte';
@@ -39,9 +40,14 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+    if (shouldIgnoreShortcut(e)) return;
+    if ((e.key === 'Enter' || e.key === ' ') && !isInteractiveTarget(e.target)) {
       e.preventDefault();
       proceed();
+    } else if (e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      cancelAutoPlay();
+      void play(readingOf(item));
     }
   }
 </script>
@@ -110,7 +116,7 @@
       </ul>
     {/if}
   </div>
-  <div class="next"><Button wide onclick={proceed}>Got it</Button></div>
+  <div class="next"><Button wide onclick={proceed} shortcut="↵">Got it</Button></div>
 </article>
 
 <style>
