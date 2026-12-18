@@ -56,6 +56,7 @@
   }
   input {
     flex: 1;
+    width: 100%;
     min-width: 0;
     height: 58px;
     border-radius: var(--radius-m);
