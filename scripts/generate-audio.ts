@@ -9,7 +9,7 @@
 // Licence: check the chosen VOICEVOX character's terms allow redistributing the clips from a
 // public site, and add the required credit (e.g. "VOICEVOX:<character>") to the credits page.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { allReadings, CONTENT, loadSource, type AudioEntry } from './content-lib';
 
@@ -26,12 +26,50 @@ function fileName(reading: string): string {
   return `${[...reading].map((c) => c.codePointAt(0)!.toString(16)).join('-')}.mp3`;
 }
 
+/**
+ * Pitch accents for readings the engine gets wrong when it only sees kana (it guesses word
+ * boundaries), in VOICEVOX's AquesTalk-style notation: ' after the accented mora, / between phrases,
+ * _ before a devoiced mora. An accent on a phrase's last mora means flat.
+ */
+const ACCENTS = JSON.parse(readFileSync(join(CONTENT, 'audio', 'accents.json'), 'utf8')) as Record<string, string>;
+
+/**
+ * Very short readings are hard to make out when they start abruptly: these keep a little silence
+ * around them (no trimming), and some are also slowed or have their sound lengthened. Chosen by
+ * comparing variants with speech recognition.
+ */
+const LENGTHEN: Record<string, { vowel: number; consonantScale?: number }> = {
+  ぎゃ: { vowel: 0.3 },
+  ぎゅ: { vowel: 0.3 },
+  りゃ: { vowel: 0.3 },
+  ぎょ: { vowel: 0.3, consonantScale: 1.5 },
+  しゅ: { vowel: 0.3, consonantScale: 1.5 },
+  にょ: { vowel: 0.3, consonantScale: 1.5 },
+};
+const PADDED_SPEED: Record<string, number> = { きます: 0.9, りょこう: 0.8 };
+const isPadded = (text: string) => /^.[ゃゅょャュョ]$/.test(text) || text in PADDED_SPEED;
+
+type Query = { accent_phrases: { moras: { vowel_length: number; consonant_length: number | null }[] }[] } & Record<string, unknown>;
+
 async function synth(text: string): Promise<Buffer> {
   const q = await fetch(`${ENGINE}/audio_query?speaker=${SPEAKER}&text=${encodeURIComponent(text)}`, { method: 'POST' });
   if (!q.ok) throw new Error(`audio_query failed for ${text}: ${q.status}`);
-  const query = (await q.json()) as Record<string, unknown>;
+  const query = (await q.json()) as Query;
+  if (ACCENTS[text]) {
+    const p = await fetch(`${ENGINE}/accent_phrases?speaker=${SPEAKER}&is_kana=true&text=${encodeURIComponent(ACCENTS[text])}`, { method: 'POST' });
+    if (!p.ok) throw new Error(`accent_phrases failed for ${text}: ${p.status}`);
+    query.accent_phrases = (await p.json()) as Query['accent_phrases'];
+  }
   // Slightly slower, short silences: clearer for learners and smaller files.
   Object.assign(query, { speedScale: 0.9, prePhonemeLength: 0.05, postPhonemeLength: 0.1, outputStereo: false });
+  if (isPadded(text)) {
+    Object.assign(query, { speedScale: PADDED_SPEED[text] ?? (LENGTHEN[text] ? 1 : 0.9), prePhonemeLength: 0.25, postPhonemeLength: 0.2 });
+  }
+  if (LENGTHEN[text]) {
+    const mora = query.accent_phrases[0].moras[0];
+    mora.vowel_length = LENGTHEN[text].vowel;
+    mora.consonant_length = (mora.consonant_length ?? 0) * (LENGTHEN[text].consonantScale ?? 1);
+  }
   const s = await fetch(`${ENGINE}/synthesis?speaker=${SPEAKER}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -59,10 +97,11 @@ async function main() {
   for (const reading of todo) {
     writeFileSync(tmp, await synth(reading));
     const file = fileName(reading);
-    // Mono, ~48 kbps, silence trimmed at both ends, loudness normalised.
+    // Mono, ~48 kbps, silence trimmed at both ends (unless padded on purpose), loudness normalised.
+    const trim = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,';
     execFileSync('ffmpeg', [
       '-y', '-loglevel', 'error', '-i', tmp,
-      '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-16:TP=-1.5',
+      '-af', `${isPadded(reading) ? '' : trim}loudnorm=I=-16:TP=-1.5`,
       '-ac', '1', '-ar', '24000', '-b:a', '48k', join(dir, file),
     ]);
     manifest[reading] = { file, source: `voicevox:${SPEAKER}`, checked: false };
