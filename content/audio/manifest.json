@@ -14,6 +14,11 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%81%8B%E3%81%84.wav",
     "checked": true
   },
+  "あかいかさです": {
+    "file": "3042-304b-3044-304b-3055-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "あさ": {
     "file": "3042-3055.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%81%95.wav",
@@ -22,6 +27,21 @@
   "あした": {
     "file": "3042-3057-305f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%81%97%E3%81%9F.wav",
+    "checked": true
+  },
+  "あしたえきにいきます": {
+    "file": "3042-3057-305f-3048-304d-306b-3044-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "あしたはやすみです": {
+    "file": "3042-3057-305f-306f-3084-3059-307f-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "あしたもやすみです": {
+    "file": "3042-3057-305f-3082-3084-3059-307f-3067-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "あそこ": {
@@ -39,14 +59,34 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%81%AA%E3%81%9F.wav",
     "checked": true
   },
+  "あなたはせんせいですか": {
+    "file": "3042-306a-305f-306f-305b-3093-305b-3044-3067-3059-304b.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "アメリカ": {
     "file": "30a2-30e1-30ea-30ab.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB.wav",
     "checked": true
   },
+  "あります": {
+    "file": "3042-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "あれ": {
     "file": "3042-308c.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%82%E3%82%8C.wav",
+    "checked": true
+  },
+  "あれはにほんのくるまです": {
+    "file": "3042-308c-306f-306b-307b-3093-306e-304f-308b-307e-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "あれはやまです": {
+    "file": "3042-308c-306f-3084-307e-3067-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "い": {
@@ -59,14 +99,34 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84%E3%81%88.wav",
     "checked": true
   },
+  "いきます": {
+    "file": "3044-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "いっぽん": {
+    "file": "3044-3063-307d-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "いぬ": {
     "file": "3044-306c.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84%E3%81%AC.wav",
     "checked": true
   },
+  "いぬがいます": {
+    "file": "3044-306c-304c-3044-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "いま": {
     "file": "3044-307e.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%84%E3%81%BE.wav",
+    "checked": true
+  },
+  "います": {
+    "file": "3044-307e-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "う": {
@@ -84,6 +144,21 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%86%E3%81%A1.wav",
     "checked": true
   },
+  "うちでほんをよみます": {
+    "file": "3046-3061-3067-307b-3093-3092-3088-307f-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "うちにねこがいます": {
+    "file": "3046-3061-306b-306d-3053-304c-3044-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "うちへかえります": {
+    "file": "3046-3061-3078-304b-3048-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "え": {
     "file": "3048.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%88.wav",
@@ -92,6 +167,11 @@
   "えき": {
     "file": "3048-304d.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%88%E3%81%8D.wav",
+    "checked": true
+  },
+  "えきはどこですか": {
+    "file": "3048-304d-306f-3069-3053-3067-3059-304b.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "えんぴつ": {
@@ -114,9 +194,19 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%8A%E3%81%8D%E3%81%84.wav",
     "checked": true
   },
+  "おおきいいえです": {
+    "file": "304a-304a-304d-3044-3044-3048-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "おかあさん": {
     "file": "304a-304b-3042-3055-3093.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8A%E3%81%8B%E3%81%82%E3%81%95%E3%82%93.wav",
+    "checked": true
+  },
+  "おかあさんはせんせいです": {
+    "file": "304a-304b-3042-3055-3093-306f-305b-3093-305b-3044-3067-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "おちゃ": {
@@ -149,6 +239,16 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8C.wav",
     "checked": true
   },
+  "かいます": {
+    "file": "304b-3044-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "かえります": {
+    "file": "304b-3048-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "かお": {
     "file": "304b-304a.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8B%E3%81%8A.wav",
@@ -159,6 +259,11 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8B%E3%81%95.wav",
     "checked": true
   },
+  "かさがあります": {
+    "file": "304b-3055-304c-3042-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "かぞく": {
     "file": "304b-305e-304f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8B%E3%81%9E%E3%81%8F.wav",
@@ -167,6 +272,16 @@
   "がっこう": {
     "file": "304c-3063-3053-3046.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8C%E3%81%A3%E3%81%93%E3%81%86.wav",
+    "checked": true
+  },
+  "がっこうでごはんをたべます": {
+    "file": "304c-3063-3053-3046-3067-3054-306f-3093-3092-305f-3079-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "がっこうにいきます": {
+    "file": "304c-3063-3053-3046-306b-3044-304d-307e-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "カナダ": {
@@ -199,14 +314,54 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8E.wav",
     "checked": true
   },
+  "ききます": {
+    "file": "304d-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "きって": {
     "file": "304d-3063-3066.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8D%E3%81%A3%E3%81%A6.wav",
     "checked": true
   },
+  "きます": {
+    "file": "304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "きゃ": {
+    "file": "304d-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ぎゃ": {
+    "file": "304e-3083.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "きゅ": {
+    "file": "304d-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ぎゅ": {
+    "file": "304e-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "ぎゅうにゅう": {
     "file": "304e-3085-3046-306b-3085-3046.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8E%E3%82%85%E3%81%86%E3%81%AB%E3%82%85%E3%81%86.wav",
+    "checked": true
+  },
+  "きょ": {
+    "file": "304d-3087.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ぎょ": {
+    "file": "304e-3087.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "きょう": {
@@ -219,6 +374,16 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8D%E3%82%93%E3%82%88%E3%81%86%E3%81%B3.wav",
     "checked": true
   },
+  "きんようびにきます": {
+    "file": "304d-3093-3088-3046-3073-306b-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "きんようびにほんをかいます": {
+    "file": "304d-3093-3088-3046-3073-306b-307b-3093-3092-304b-3044-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "く": {
     "file": "304f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%8F.wav",
@@ -227,6 +392,11 @@
   "ぐ": {
     "file": "3050.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%90.wav",
+    "checked": true
+  },
+  "クラス": {
+    "file": "30af-30e9-30b9.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "くるま": {
@@ -254,6 +424,16 @@
     "source": "lingualibre:CKali (CC0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-CKali-%E3%82%B2%E3%83%BC%E3%83%A0.wav",
     "checked": true
   },
+  "げんき": {
+    "file": "3052-3093-304d.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "げんきないぬです": {
+    "file": "3052-3093-304d-306a-3044-306c-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "こ": {
     "file": "3053.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%93.wav",
@@ -279,14 +459,59 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%93%E3%81%93.wav",
     "checked": true
   },
+  "ここにつくえがあります": {
+    "file": "3053-3053-306b-3064-304f-3048-304c-3042-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ここはえきじゃありません": {
+    "file": "3053-3053-306f-3048-304d-3058-3083-3042-308a-307e-305b-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ここはえきです": {
+    "file": "3053-3053-306f-3048-304d-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ここはえきですか": {
+    "file": "3053-3053-306f-3048-304d-3067-3059-304b.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "コップ": {
     "file": "30b3-30c3-30d7.m4a",
     "source": "lingualibre:葵心 (CC0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-%E8%91%B5%E5%BF%83-%E3%82%B3%E3%83%83%E3%83%97.wav",
     "checked": true
   },
+  "ごはん": {
+    "file": "3054-306f-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ごはんをたべます": {
+    "file": "3054-306f-3093-3092-305f-3079-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "これ": {
     "file": "3053-308c.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%93%E3%82%8C.wav",
+    "checked": true
+  },
+  "これはほんです": {
+    "file": "3053-308c-306f-307b-3093-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "これはわたしのほんです": {
+    "file": "3053-308c-306f-308f-305f-3057-306e-307b-3093-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "これもほんです": {
+    "file": "3053-308c-3082-307b-3093-3067-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "さ": {
@@ -309,6 +534,21 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC.wav",
     "checked": true
   },
+  "ざっし": {
+    "file": "3056-3063-3057.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "さむい": {
+    "file": "3055-3080-3044.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "サラダ": {
+    "file": "30b5-30e9-30c0.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "し": {
     "file": "3057.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%97.wav",
@@ -324,9 +564,39 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%98%E3%81%97%E3%82%87.wav",
     "checked": true
   },
+  "しずか": {
+    "file": "3057-305a-304b.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "しずかなうちです": {
+    "file": "3057-305a-304b-306a-3046-3061-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "した": {
     "file": "3057-305f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%97%E3%81%9F.wav",
+    "checked": true
+  },
+  "します": {
+    "file": "3057-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "しゃ": {
+    "file": "3057-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "じゃ": {
+    "file": "3058-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "しゃしん": {
+    "file": "3057-3083-3057-3093.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "シャツ": {
@@ -334,10 +604,35 @@
     "source": "lingualibre:葵心 (CC0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-%E8%91%B5%E5%BF%83-%E3%82%B7%E3%83%A3%E3%83%84.wav",
     "checked": true
   },
+  "しゅ": {
+    "file": "3057-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "じゅ": {
+    "file": "3058-3085.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
   "ジュース": {
     "file": "30b8-30e5-30fc-30b9.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%B8%E3%83%A5%E3%83%BC%E3%82%B9.wav",
     "checked": true
+  },
+  "しゅくだい": {
+    "file": "3057-3085-304f-3060-3044.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "しょ": {
+    "file": "3057-3087.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "じょ": {
+    "file": "3058-3087.mp3",
+    "source": "voicevox:2",
+    "checked": false
   },
   "す": {
     "file": "3059.m4a",
@@ -349,9 +644,29 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9A.wav",
     "checked": true
   },
+  "すうじ": {
+    "file": "3059-3046-3058.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "スーパー": {
+    "file": "30b9-30fc-30d1-30fc.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "スープ": {
     "file": "30b9-30fc-30d7.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%B9%E3%83%BC%E3%83%97.wav",
+    "checked": true
+  },
+  "すき": {
+    "file": "3059-304d.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "スキー": {
+    "file": "30b9-30ad-30fc.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "すし": {
@@ -372,6 +687,11 @@
   "ぜ": {
     "file": "305c.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9C.wav",
+    "checked": true
+  },
+  "セーター": {
+    "file": "30bb-30fc-30bf-30fc.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "せんせい": {
@@ -399,6 +719,26 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9D%E3%82%8C.wav",
     "checked": true
   },
+  "それはかさです": {
+    "file": "305d-308c-306f-304b-3055-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "それはせんせいのかさです": {
+    "file": "305d-308c-306f-305b-3093-305b-3044-306e-304b-3055-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "それはなにですか": {
+    "file": "305d-308c-306f-306a-306b-3067-3059-304b.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "それはほんじゃありません": {
+    "file": "305d-308c-306f-307b-3093-3058-3083-3042-308a-307e-305b-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "た": {
     "file": "305f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9F.wav",
@@ -409,6 +749,11 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A0.wav",
     "checked": true
   },
+  "タオル": {
+    "file": "30bf-30aa-30eb.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "たかい": {
     "file": "305f-304b-3044.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%9F%E3%81%8B%E3%81%84.wav",
@@ -417,6 +762,11 @@
   "タクシー": {
     "file": "30bf-30af-30b7-30fc.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%BF%E3%82%AF%E3%82%B7%E3%83%BC.wav",
+    "checked": true
+  },
+  "たべます": {
+    "file": "305f-3079-307e-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "たまご": {
@@ -452,6 +802,16 @@
   "ちゃ": {
     "file": "3061-3083.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A1%E3%82%83.wav",
+    "checked": true
+  },
+  "ちゅ": {
+    "file": "3061-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "ちょ": {
+    "file": "3061-3087.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "チョコレート": {
@@ -509,6 +869,11 @@
     "source": "lingualibre:CKali (CC0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-CKali-%E3%83%86%E3%83%AC%E3%83%93.wav",
     "checked": true
   },
+  "でんしゃ": {
+    "file": "3067-3093-3057-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "でんわ": {
     "file": "3067-3093-308f.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A7%E3%82%93%E3%82%8F.wav",
@@ -537,6 +902,11 @@
   "どこ": {
     "file": "3069-3053.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%A9%E3%81%93.wav",
+    "checked": true
+  },
+  "としょかん": {
+    "file": "3068-3057-3087-304b-3093.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "トマト": {
@@ -579,9 +949,34 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AB%E3%81%A1%E3%82%88%E3%81%86%E3%81%B3.wav",
     "checked": true
   },
+  "にちようびにいきます": {
+    "file": "306b-3061-3088-3046-3073-306b-3044-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "にほん": {
     "file": "306b-307b-3093.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%AB%E3%81%BB%E3%82%93.wav",
+    "checked": true
+  },
+  "にほんへいきます": {
+    "file": "306b-307b-3093-3078-3044-304d-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "にゃ": {
+    "file": "306b-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "にゅ": {
+    "file": "306b-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "にょ": {
+    "file": "306b-3087.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "ぬ": {
@@ -612,6 +1007,11 @@
   "ノート": {
     "file": "30ce-30fc-30c8.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%83%8E%E3%83%BC%E3%83%88.wav",
+    "checked": true
+  },
+  "のみます": {
+    "file": "306e-307f-307e-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "は": {
@@ -694,6 +1094,51 @@
     "source": "lingualibre:I JethroBT (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-I_JethroBT-%E3%81%B2%E3%81%A8.wav",
     "checked": true
   },
+  "ひゃ": {
+    "file": "3072-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "びゃ": {
+    "file": "3073-3083.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "ぴゃ": {
+    "file": "3074-3083.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "ひゅ": {
+    "file": "3072-3085.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "びゅ": {
+    "file": "3073-3085.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "ぴゅ": {
+    "file": "3074-3085.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "ひょ": {
+    "file": "3072-3087.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "びょ": {
+    "file": "3073-3087.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "ぴょ": {
+    "file": "3074-3087.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "びょういん": {
     "file": "3073-3087-3046-3044-3093.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%B3%E3%82%87%E3%81%86%E3%81%84%E3%82%93.wav",
@@ -769,9 +1214,24 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BB%E3%82%93.wav",
     "checked": true
   },
+  "ほんをよみます": {
+    "file": "307b-3093-3092-3088-307f-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "ま": {
     "file": "307e.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BE.wav",
+    "checked": true
+  },
+  "まいにち": {
+    "file": "307e-3044-306b-3061.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "まっちゃ": {
+    "file": "307e-3063-3061-3083.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "み": {
@@ -779,15 +1239,55 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BF.wav",
     "checked": true
   },
+  "みかん": {
+    "file": "307f-304b-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "みず": {
     "file": "307f-305a.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BF%E3%81%9A.wav",
+    "checked": true
+  },
+  "みずをのみます": {
+    "file": "307f-305a-3092-306e-307f-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "みせ": {
+    "file": "307f-305b.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "みせでやさいをかいます": {
+    "file": "307f-305b-3067-3084-3055-3044-3092-304b-3044-307e-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "みっつ": {
     "file": "307f-3063-3064.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%81%BF%E3%81%A3%E3%81%A4.wav",
     "checked": true
+  },
+  "みます": {
+    "file": "307f-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "みゃ": {
+    "file": "307f-3083.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "みゅ": {
+    "file": "307f-3085.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "みょ": {
+    "file": "307f-3087.mp3",
+    "source": "voicevox:2",
+    "checked": false
   },
   "ミルク": {
     "file": "30df-30eb-30af.m4a",
@@ -824,6 +1324,21 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%84.wav",
     "checked": true
   },
+  "やさい": {
+    "file": "3084-3055-3044.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "やさいをかいます": {
+    "file": "3084-3055-3044-3092-304b-3044-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "やすみ": {
+    "file": "3084-3059-307f.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "やま": {
     "file": "3084-307e.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%84%E3%81%BE.wav",
@@ -839,9 +1354,19 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%88.wav",
     "checked": true
   },
+  "よみます": {
+    "file": "3088-307f-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "ら": {
     "file": "3089.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%89.wav",
+    "checked": true
+  },
+  "ラーメン": {
+    "file": "30e9-30fc-30e1-30f3.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "ラジオ": {
@@ -852,6 +1377,26 @@
   "り": {
     "file": "308a.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%8A.wav",
+    "checked": true
+  },
+  "りゃ": {
+    "file": "308a-3083.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "りゅ": {
+    "file": "308a-3085.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "りょ": {
+    "file": "308a-3087.mp3",
+    "source": "voicevox:2",
+    "checked": false
+  },
+  "りょこう": {
+    "file": "308a-3087-3053-3046.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "る": {
@@ -884,9 +1429,34 @@
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%8F.wav",
     "checked": true
   },
+  "わかります": {
+    "file": "308f-304b-308a-307e-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
   "わたし": {
     "file": "308f-305f-3057.m4a",
     "source": "lingualibre:Fukujinzuke (CC BY 4.0) https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-%E3%82%8F%E3%81%9F%E3%81%97.wav",
+    "checked": true
+  },
+  "わたしのねこです": {
+    "file": "308f-305f-3057-306e-306d-3053-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "わたしはせんせいじゃありません": {
+    "file": "308f-305f-3057-306f-305b-3093-305b-3044-3058-3083-3042-308a-307e-305b-3093.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "わたしはせんせいです": {
+    "file": "308f-305f-3057-306f-305b-3093-305b-3044-3067-3059.mp3",
+    "source": "voicevox:2",
+    "checked": true
+  },
+  "わたしもせんせいです": {
+    "file": "308f-305f-3057-3082-305b-3093-305b-3044-3067-3059.mp3",
+    "source": "voicevox:2",
     "checked": true
   },
   "を": {

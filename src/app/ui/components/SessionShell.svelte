@@ -64,7 +64,8 @@
   .shell {
     max-width: var(--column);
     margin: 0 auto;
-    padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+    padding: calc(var(--space-2) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+      calc(var(--space-5) + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
     min-height: 100dvh;
     display: flex;
     flex-direction: column;

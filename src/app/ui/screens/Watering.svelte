@@ -1,8 +1,8 @@
 <!-- Watering (a review session): question → answer → reveal with audio → next (spec §7.3). -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { ItemId } from '../../../shared/content-types';
-  import { canPlay } from '../../audio/play';
+  import { readingOf, type ItemId } from '../../../shared/content-types';
+  import { canListen, prefetch } from '../../audio/play';
   import { playComplete } from '../../audio/sfx';
   import { makeQuestion, type Question } from '../../engine/exercises';
   import { rate, type AnswerResult } from '../../engine/grading';
@@ -57,13 +57,14 @@
       empty = true;
       return;
     }
+    prefetch(ids.map((id) => readingOf(app.item(id)!)));
     review = new Review(ids);
     makeCurrent();
   }
 
   function makeCurrent() {
     const cur = review?.current;
-    question = cur ? makeQuestion(app.content, app.progress, cur.id, { rng, canListen: canPlay }) : null;
+    question = cur ? makeQuestion(app.content, app.progress, cur.id, { rng, canListen }) : null;
     tick++;
   }
 

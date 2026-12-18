@@ -4,7 +4,7 @@
   import type { ItemId } from '../../../shared/content-types';
   import { readingOf } from '../../../shared/content-types';
   import type { ItemState } from '../../../shared/sync-types';
-  import { prefetch, canPlay } from '../../audio/play';
+  import { canListen, prefetch } from '../../audio/play';
   import { playComplete } from '../../audio/sfx';
   import { makeQuestion, type Question } from '../../engine/exercises';
   import type { AnswerResult } from '../../engine/grading';
@@ -54,7 +54,7 @@
       step?.type === 'question'
         ? makeQuestion(app.content, app.progress, step.id, {
             rng,
-            canListen: canPlay,
+            canListen,
             // Older plants are asked at their own stage; new ones by the rung they have reached.
             level: step.warmup ? undefined : step.level,
           })

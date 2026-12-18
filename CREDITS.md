@@ -13,5 +13,6 @@
   mostly by speaker Fukujinzuke (CC BY 4.0), some by other speakers (CC BY 4.0 / CC BY-SA 4.0 / CC0).
   `content/audio/manifest.json` records the speaker, licence and Commons file page of every clip. Clips were
   trimmed and re-encoded to AAC by `scripts/fetch-commons-audio.ts`; CC BY-SA clips stay under CC BY-SA.
-  Readings with no recording use VOICEVOX if generated (credit the character as its terms require,
-  e.g. `VOICEVOX:<name>`, here and in the app), otherwise the device's Japanese voice.
+  Readings with no recording use synthesised clips made with [VOICEVOX](https://voicevox.hiroshiba.jp/) by
+  `scripts/generate-audio.ts`, credited as its terms require: `VOICEVOX:四国めたん`. Anyone reusing those clips must
+  keep that credit and follow the voice library's terms. Anything still missing uses the device's Japanese voice.

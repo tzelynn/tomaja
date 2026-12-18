@@ -385,6 +385,8 @@
   }
   .answer-area {
     display: grid;
+    /* Not auto: that would grow to a text input's default width and run off a phone screen. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .retry {
@@ -456,7 +458,8 @@
     background: var(--tomato-soft);
     border-top: 2px solid var(--tomato);
     box-shadow: 0 -8px 28px rgba(59, 47, 47, 0.14);
-    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right)) calc(var(--space-4) + env(safe-area-inset-bottom))
+      max(var(--space-4), env(safe-area-inset-left));
     animation: slideUp 0.28s var(--spring);
   }
   .reveal.right {

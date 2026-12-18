@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   _resetForTest,
+  canListen,
   canPlay,
   loadVoices,
   onAudioChange,
   pickJapaneseVoice,
   play,
+  retryBlocked,
   setClips,
   speechText,
   stop,
@@ -128,7 +130,7 @@ function installFakeSpeech(initialVoices: VoiceLike[]) {
   return { synth, spoken };
 }
 
-function installFakeAudio(mode: 'ok' | 'fail' = 'ok') {
+function installFakeAudio(mode: 'ok' | 'fail' | 'blocked-once' = 'ok') {
   const events: string[] = [];
   let srcVal = '';
   const listeners = new Map<string, Set<() => void>>();
@@ -164,6 +166,10 @@ function installFakeAudio(mode: 'ok' | 'fail' = 'ok') {
     }
     play() {
       events.push(`play:${srcVal}`);
+      if (mode === 'blocked-once') {
+        mode = 'ok';
+        return Promise.reject(new DOMException('no gesture', 'NotAllowedError'));
+      }
       queueMicrotask(() => {
         if (mode === 'ok') {
           this.readyState = 4;
@@ -262,6 +268,37 @@ describe('speech playback', () => {
     expect(events.filter((e) => e === 'src:/audio/gi.m4a')).toHaveLength(1);
     expect(events).toContain('seek:0');
     expect(events).toContain('play:/audio/go.m4a');
+  });
+
+  it('offers listening questions only for readings with a clip, not for browser speech', async () => {
+    installFakeSpeech([{ name: 'Kyoko', lang: 'ja-JP', localService: true }]);
+    setClips({ ぎ: '/audio/gi.m4a' });
+    await loadVoices();
+
+    expect(canPlay('きゃ')).toBe(true);
+    expect(canListen('きゃ')).toBe(false);
+    expect(canListen('ギ')).toBe(true);
+  });
+
+  it('plays a clip refused by autoplay on the next gesture, unless it was stopped', async () => {
+    installFakeSpeech([]);
+    setClips({ ぎ: '/audio/gi.m4a' });
+    const plays = (events: string[]) => events.filter((e) => e.startsWith('play:')).length;
+
+    const first = installFakeAudio('blocked-once');
+    expect(await play('ぎ')).toBe(false);
+    retryBlocked();
+    expect(plays(first.events)).toBe(2);
+    retryBlocked();
+    expect(plays(first.events)).toBe(2);
+
+    _resetForTest();
+    setClips({ ぎ: '/audio/gi.m4a' });
+    const second = installFakeAudio('blocked-once');
+    expect(await play('ぎ')).toBe(false);
+    stop();
+    retryBlocked();
+    expect(plays(second.events)).toBe(1);
   });
 
   it('falls back to TTS when a clip fails and retries the next ranked voice on synthesis error', async () => {

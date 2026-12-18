@@ -17,6 +17,8 @@ let playToken = 0;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 /** Last speechSynthesis.cancel() timestamp; macOS Chromium wedges if speak() follows synchronously. */
 let lastCancelAt = 0;
+/** A clip the browser refused to autoplay; played on the next tap or key press if still wanted. */
+let blocked: { reading: string; token: number } | null = null;
 /** Voices that errored during synthesis in this session; skipped on subsequent plays. */
 const failedVoices = new Set<string>();
 const CANCEL_COOLDOWN_MS = 80;
@@ -161,6 +163,14 @@ export function loadVoices(): Promise<SpeechSynthesisVoice | null> {
     find();
   });
   return voicesPromise;
+}
+
+/**
+ * True only when a checked clip exists. Listening questions need this rather than canPlay():
+ * browser speech can fail without any error, which would leave a question nobody can answer.
+ */
+export function canListen(reading: string): boolean {
+  return enabled && !!reading && !!clipFor(reading);
 }
 
 export function canPlay(reading: string): boolean {
@@ -357,6 +367,7 @@ export function _resetForTest(): void {
   playToken = 0;
   activeUtterance = null;
   lastCancelAt = 0;
+  blocked = null;
   failedVoices.clear();
   changeListeners.clear();
 }
@@ -373,12 +384,27 @@ export async function play(reading: string): Promise<boolean> {
   if (url) {
     const res = await playClip(url, token);
     if (res === 'ok') return true;
-    if (res === 'blocked' || token !== playToken) return false;
+    if (token !== playToken) return false;
+    if (res === 'blocked') {
+      blocked = { reading, token };
+      return false;
+    }
   }
   if (token !== playToken) return false;
   if (!voicesTried) await loadVoices();
   if (token !== playToken) return false;
   return speakAsync(reading, token);
+}
+
+/**
+ * Browsers refuse to autoplay sound until the page has been tapped (e.g. after a reload in the
+ * middle of a session). Call from a tap or key press: plays the refused clip, unless something
+ * else has been played or stopped since.
+ */
+export function retryBlocked(): void {
+  const b = blocked;
+  blocked = null;
+  if (b && b.token === playToken) void play(b.reading);
 }
 
 /** Fetches clips ahead so audio in a lesson is instant (the service worker then keeps them). */
