@@ -143,6 +143,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (errors.length) {
     for (const e of errors) console.error(`error: ${e}`);
     console.error(`\nContent validation failed with ${errors.length} error(s).`);
+    if (errors.some((e) => e.includes('audio clip') || e.includes('checked by ear')))
+      console.error('Audio: start VOICEVOX, run `npm run audio:generate`, then `npm run audio:review` and mark the good clips.');
     process.exit(1);
   }
   console.log('Content OK.');

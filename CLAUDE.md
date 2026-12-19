@@ -34,7 +34,7 @@ npx playwright test tests/e2e/sync.spec.ts
 npx tsx scripts/validate-content.ts [--strict-audio]
 ```
 
-`npm run deploy` builds, applies D1 migrations remotely, and deploys — don't run it without being asked.
+`npm run deploy` first runs `validate-content.ts --strict-audio` (refuses to publish while any reading lacks a checked clip), then builds, applies D1 migrations remotely, and deploys — don't run it without being asked.
 
 ## Architecture
 
