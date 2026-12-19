@@ -1,21 +1,27 @@
-<!-- Garden (home): beds of plants, tomato total, week strip, and one primary button (spec §7.1). -->
+<!--
+  Garden (home, spec §7.1): Toma with one primary button, the week's sunny days, and the tomato
+  patch: one potted plant per variety, growing towards its harvest. Per-item plants live in the
+  catalogue; here each bed is a single progress line.
+-->
 <script lang="ts">
-  import type { ItemId } from '../../../shared/content-types';
   import { nextAction } from '../../engine/queue';
-  import { totalTomatoes } from '../../engine/rewards';
-  import { isWilting, stageOf } from '../../engine/stage';
+  import { growthStage, totalTomatoes, varietyGrowth, type VarietyGrowth } from '../../engine/rewards';
   import { app } from '../../store/progress.svelte';
-  import Plant from '../art/Plant.svelte';
   import Toma from '../art/Toma.svelte';
+  import VarietyPlant from '../art/VarietyPlant.svelte';
+  import BedProgress from '../components/BedProgress.svelte';
   import Button from '../components/Button.svelte';
-  import ItemDetail from '../components/ItemDetail.svelte';
+  import Celebration from '../components/Celebration.svelte';
+  import ProgressBar from '../components/ProgressBar.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import TomatoPatch from '../components/TomatoPatch.svelte';
   import WeekStrip from '../components/WeekStrip.svelte';
+  import { markSeen, seen, varietyHint, varietyRemaining } from '../varieties.svelte';
   import { handleVerticalArrowNav, isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import { go } from '../router.svelte';
 
   let now = $state(new Date());
-  let selected = $state<ItemId | null>(null);
+  let selected = $state<VarietyGrowth | null>(null);
   let sheetOpen = $state(false);
   let ctaEl = $state<HTMLDivElement>();
 
@@ -43,7 +49,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (sheetOpen || shouldIgnoreShortcut(e)) return;
+    if (sheetOpen || celebrating.length || shouldIgnoreShortcut(e)) return;
     if (ctaEl?.contains(document.activeElement) && handleVerticalArrowNav(e, ctaEl)) return;
     const key = e.key.toLowerCase();
     if (key === 'p' && canPlant) {
@@ -58,29 +64,30 @@
     }
   }
 
-  const beds = $derived.by(() => {
-    app.version;
-    return app.content.index.units
-      .map((u) => {
-        const plants = app.content.index.items
-          .filter((e) => e.unit === u.id && (app.progress.items.get(e.id)?.lastReview ?? 0) > 0)
-          .map((e) => {
-            const s = app.progress.items.get(e.id);
-            const due = !!s && app.sched.isDue(s.card as never, now);
-            return { id: e.id, stage: stageOf(s), wilting: isWilting(s), thirsty: due };
-          });
-        const total = app.content.index.items.filter((e) => e.unit === u.id).length;
-        return { ...u, plants, total };
-      })
-      .filter((b) => b.plants.length > 0);
+  const growth = $derived((app.version, varietyGrowth(app.content, app.progress)));
+  const earnedCount = $derived(growth.filter((g) => g.earned).length);
+  /** The unearned variety closest to harvest: the next thing to aim for. */
+  const next = $derived(growth.filter((g) => !g.earned).reduce<VarietyGrowth | null>((a, g) => (!a || g.progress > a.progress ? g : a), null));
+
+  // Earned but never shown on this device: celebrate once, then mark them "New!" in the patch until
+  // the learner leaves the garden.
+  const unseen = $derived(growth.filter((g) => g.earned && !seen.ids.has(g.variety.id)).map((g) => g.variety));
+  let celebrating = $state<typeof unseen>([]);
+  let fresh = $state(new Set<string>());
+  $effect(() => {
+    if (unseen.length && !celebrating.length) {
+      celebrating = unseen;
+      fresh = new Set([...fresh, ...unseen.map((v) => v.id)]);
+      markSeen(unseen.map((v) => v.id));
+    }
   });
 
-  function labelOf(id: ItemId): string {
-    app.contentVersion;
-    const it = app.item(id);
-    if (!it) return '';
-    return it.kind === 'kana' || it.kind === 'rule' ? it.char : it.kind === 'vocab' ? it.jp : '文';
-  }
+  const greeting = $derived.by(() => {
+    const h = now.getHours();
+    if (h < 5 || h >= 18) return { jp: 'こんばんは', en: 'Good evening' };
+    if (h < 11) return { jp: 'おはよう', en: 'Good morning' };
+    return { jp: 'こんにちは', en: 'Good afternoon' };
+  });
 
   const line = $derived.by(() => {
     if (firstRun) return 'Hello! I’m Toma. Shall we plant your first seeds?';
@@ -89,8 +96,8 @@
     return 'Every seed is planted. Keep watering and watch them ripen.';
   });
 
-  function open(id: ItemId) {
-    selected = id;
+  function open(g: VarietyGrowth) {
+    selected = g;
     sheetOpen = true;
   }
 </script>
@@ -99,20 +106,34 @@
 
 <div class="garden">
   <header class="top">
-    <h1 class="sr-only">Your garden</h1>
-    <div class="count" aria-label="{tomatoes} tomatoes">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-        <circle cx="12" cy="14" r="8" fill="#e5493a" />
-        <path d="M12 6 l-4 -1.5 l2.5 2.5 l-4 .8 l4.5 .4 l-1.5 2.5 l2.5 -2 l2.5 2 l-1.5 -2.5 l4.5 -.4 l-4 -.8 l2.5 -2.5z" fill="#4c9a5b" />
-      </svg>
-      <span>{tomatoes}</span>
+    <div class="hello">
+      <p class="jp" lang="ja">{greeting.jp}</p>
+      <h1>{greeting.en}<span class="sr-only">: your garden</span></h1>
     </div>
-    <p class="sunny muted">{app.progress.days.size} sunny day{app.progress.days.size === 1 ? '' : 's'}</p>
+    <ul class="stats">
+      <li class="stat tomatoes" aria-label="{tomatoes} tomatoes">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <circle cx="12" cy="14" r="8" fill="#e5493a" />
+          <circle cx="9" cy="11.5" r="1.6" fill="#fff" opacity="0.5" />
+          <path d="M12 6 l-4 -1.5 l2.5 2.5 l-4 .8 l4.5 .4 l-1.5 2.5 l2.5 -2 l2.5 2 l-1.5 -2.5 l4.5 -.4 l-4 -.8 l2.5 -2.5z" fill="#4c9a5b" />
+        </svg>
+        <strong>{tomatoes}</strong>
+      </li>
+      <li class="stat" aria-label="{app.progress.days.size} sunny days">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="5.5" fill="#ffc94d" />
+          {#each [0, 45, 90, 135, 180, 225, 270, 315] as r}<rect x="11" y="1" width="2" height="4" rx="1" fill="#ffc94d" transform="rotate({r} 12 12)" />{/each}
+        </svg>
+        <strong>{app.progress.days.size}</strong>
+      </li>
+    </ul>
   </header>
 
-  <section class="hero" aria-live="polite">
-    <Toma mood={action.kind === 'rest' ? 'sleepy' : 'idle'} size={firstRun ? 128 : 96} />
-    <p class="bubble">{line}</p>
+  <section class="hero card" aria-live="polite">
+    <div class="toma-row">
+      <div class="toma" class:bob={action.kind !== 'rest'}><Toma mood={action.kind === 'rest' ? 'sleepy' : firstRun ? 'happy' : 'idle'} size={firstRun ? 112 : 92} /></div>
+      <p class="bubble">{line}</p>
+    </div>
     <div class="cta" bind:this={ctaEl}>
       {#if action.kind === 'water'}
         <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>Water {action.due} plant{action.due === 1 ? '' : 's'}</Button>
@@ -128,142 +149,248 @@
         <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>Water your garden</Button>
       {/if}
     </div>
+    <WeekStrip {days} {now} />
   </section>
 
-  <WeekStrip {days} {now} />
-
-  {#if firstRun}
-    <div class="bed empty" role="img" aria-label="An empty garden bed">
-      <Plant stage="seed" size={56} />
-      <Plant stage="seed" size={56} />
-      <Plant stage="seed" size={56} />
+  <section class="patch-card card" aria-labelledby="patch-h">
+    <div class="patch-head">
+      <h2 id="patch-h">Tomato patch</h2>
+      <a class="count" href="#/basket">{earnedCount}/{growth.length} varieties</a>
     </div>
-  {:else}
-    {#each beds as bed (bed.id)}
-      <section class="bed-wrap" aria-labelledby="bed-{bed.id}">
-        <h2 id="bed-{bed.id}">{bed.title} <span class="muted">{bed.plants.length}/{bed.total}</span></h2>
-        <ul class="bed">
-          {#each bed.plants as p (p.id)}
-            <li>
-              <button
-                class="plant-btn"
-                class:thirsty={p.thirsty}
-                onclick={() => open(p.id)}
-                aria-label="{labelOf(p.id)}, {p.stage}{p.wilting ? ', wilting' : ''}{p.thirsty ? ', thirsty' : ''}"
-              >
-                <Plant stage={p.stage} wilting={p.wilting} size={44} />
-                <span lang="ja" class="char" class:small={labelOf(p.id).length > 2}>{labelOf(p.id)}</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/each}
-  {/if}
+    {#if next}
+      <button class="next" onclick={() => open(next!)}>
+        <span class="next-art"><VarietyPlant id={next.variety.id} colour={next.variety.colour} stage={growthStage(next.progress)} size={44} /></span>
+        <span class="next-text">
+          <span class="next-kicker">{next.progress > 0 ? 'Ripening next' : 'Your next harvest'}</span>
+          <strong>{varietyHint(next.variety.condition)}</strong>
+          <span class="next-bar"><ProgressBar value={next.progress} label="Next harvest" /></span>
+          <span class="muted small">{varietyRemaining(next)}</span>
+        </span>
+      </button>
+    {/if}
+    <div class="ground">
+      <TomatoPatch {growth} {fresh} onselect={open} />
+    </div>
+  </section>
+
+  <section class="beds-card card" aria-labelledby="beds-h">
+    <div class="patch-head">
+      <h2 id="beds-h">Garden beds</h2>
+      <a class="count" href="#/catalogue">All seeds</a>
+    </div>
+    <BedProgress />
+  </section>
 </div>
 
-<Sheet bind:open={sheetOpen} title="Plant details">
-  {#if selected}<ItemDetail id={selected} />{/if}
+<Sheet bind:open={sheetOpen} title="Variety details">
+  {#if selected}
+    {@const v = selected.variety}
+    <div class="variety">
+      <VarietyPlant id={v.id} colour={v.colour} stage={growthStage(selected.progress)} size={120} />
+      <h2>{selected.earned ? v.name : 'A mystery variety'}</h2>
+      {#if selected.earned}
+        <p class="muted">{v.trivia}</p>
+      {:else}
+        <p><strong>{varietyHint(v.condition)}</strong> to harvest it.</p>
+        <div class="sheet-bar"><ProgressBar value={selected.progress} label="Growth" /></div>
+        <p class="muted">{selected.have} of {selected.need} · {varietyRemaining(selected)}</p>
+      {/if}
+    </div>
+  {/if}
 </Sheet>
+
+{#if celebrating.length}
+  <Celebration varieties={celebrating} ondone={() => (celebrating = [])} />
+{/if}
 
 <style>
   .garden {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-4);
+    grid-template-areas: 'top' 'hero' 'patch' 'beds';
+  }
+  @media (min-width: 960px) {
+    .garden {
+      grid-template-columns: minmax(300px, 360px) 1fr;
+      grid-template-areas: 'top top' 'hero patch' 'beds patch';
+      grid-template-rows: auto auto 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--white);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: var(--space-4);
   }
   .top {
+    grid-area: top;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
+    gap: var(--space-3);
   }
-  .count {
+  .hello .jp {
+    font-size: var(--text-s);
+    font-weight: 700;
+    color: var(--tomato-ink);
+  }
+  .hello h1 {
+    font-size: var(--text-xl);
+  }
+  .stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--space-2);
+  }
+  .stat {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-weight: 800;
-    font-size: var(--text-xl);
+    gap: 6px;
     background: var(--white);
-    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+    padding: 6px var(--space-3) 6px var(--space-2);
     border-radius: var(--radius-full);
     box-shadow: var(--shadow);
+    font-size: var(--text-l);
+    font-variant-numeric: tabular-nums;
   }
-  .sunny {
-    font-weight: 700;
-    font-size: var(--text-s);
+  .stat.tomatoes strong {
+    color: var(--tomato-ink);
   }
   .hero {
+    grid-area: hero;
     display: grid;
-    justify-items: center;
+    gap: var(--space-4);
+  }
+  .toma-row {
+    display: flex;
+    align-items: center;
     gap: var(--space-3);
-    text-align: center;
+  }
+  .toma {
+    flex: none;
+  }
+  .bob {
+    animation: bob 3.2s ease-in-out infinite;
   }
   .bubble {
-    background: var(--white);
+    position: relative;
+    background: var(--cream);
     border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4);
     font-weight: 700;
-    box-shadow: var(--shadow);
-    position: relative;
-    max-width: 32ch;
   }
   .bubble::before {
     content: '';
     position: absolute;
-    top: -8px;
-    left: 50%;
-    margin-left: -8px;
+    left: -8px;
+    top: 50%;
+    margin-top: -8px;
     border: 8px solid transparent;
-    border-top: 0;
-    border-bottom-color: var(--white);
+    border-left: 0;
+    border-right-color: var(--cream);
   }
   .cta {
     display: grid;
     gap: var(--space-3);
-    width: 100%;
   }
-  .bed-wrap h2 {
-    font-size: var(--text-m);
-    margin-bottom: var(--space-2);
-  }
-  .bed {
-    list-style: none;
-    margin: 0;
-    padding: var(--space-3) var(--space-2);
+  .patch-card {
+    grid-area: patch;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-    gap: var(--space-1);
-    background: linear-gradient(180deg, #ead3b4, #e2c39b);
-    border-radius: var(--radius-m);
-    box-shadow: inset 0 -4px 0 rgba(164, 118, 80, 0.35);
+    gap: var(--space-4);
+    background: linear-gradient(180deg, #fffdf9 0%, #fff6e6 100%);
   }
-  .bed.empty {
+  .beds-card {
+    grid-area: beds;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .patch-head {
     display: flex;
-    justify-content: space-around;
-    padding: var(--space-5);
+    justify-content: space-between;
+    align-items: baseline;
   }
-  .plant-btn {
+  .patch-head h2 {
+    font-size: var(--text-l);
+  }
+  .count {
+    font-size: var(--text-s);
+    font-weight: 800;
+    color: var(--tomato-ink);
+    text-decoration: none;
+  }
+  .count::after {
+    content: ' →';
+  }
+  @media (hover: hover) {
+    .count:hover {
+      text-decoration: underline 2px;
+      text-underline-offset: 3px;
+    }
+  }
+  .next {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: left;
+    border: 2px dashed #ecd3ad;
+    background: var(--sun-soft);
+    border-radius: var(--radius-m);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     width: 100%;
-    min-height: 72px;
-    border: none;
-    background: none;
+  }
+  .next-art {
+    flex: none;
+  }
+  .next-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .next-kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7a5208;
+  }
+  .next-bar {
+    display: flex;
+  }
+  .small {
+    font-size: var(--text-s);
+    font-weight: 700;
+  }
+  .ground {
+    overflow: hidden;
+    padding-bottom: var(--space-1);
+  }
+  .variety {
     display: grid;
     justify-items: center;
-    padding: 2px;
-    border-radius: var(--radius-s);
+    text-align: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-3);
   }
-  .plant-btn.thirsty {
-    background: rgba(126, 200, 227, 0.25);
+  .variety h2 {
+    font-size: var(--text-xl);
   }
-  .char {
-    font-weight: 700;
-    font-size: 0.95rem;
-    line-height: 1.1;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .sheet-bar {
+    width: min(280px, 100%);
+    display: flex;
   }
-  .char.small {
-    font-size: 0.7rem;
+  @keyframes bob {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @media (max-width: 380px) {
+    .stat {
+      font-size: var(--text-m);
+    }
   }
 </style>

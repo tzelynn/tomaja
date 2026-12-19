@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { playSession } from './helpers';
+import { playSession, skipCelebrations } from './helpers';
 
 /** The signup code the local Worker uses: whatever SIGNUP_CODE is set to in .dev.vars. */
 function localSignupCode(): string {
@@ -53,6 +53,8 @@ test('two devices converge after studying offline', async ({ browser }) => {
   const name = `e2e-${Date.now().toString(36)}`;
   const a = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const b = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await skipCelebrations(a);
+  await skipCelebrations(b);
 
   await a.goto('/');
   await plantOnce(a); // あ row as a guest

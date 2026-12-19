@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { skipCelebrations } from './helpers';
 
 /** Narrow phones (iPhone SE 1st gen), common Android, and the default iPhone. */
 const SIZES = [
@@ -58,6 +59,7 @@ async function seedGrownGarden(page: Page) {
 for (const size of SIZES) {
   test.describe(`${size.width}px phone`, () => {
     test.use({ viewport: size });
+    test.beforeEach(({ page }) => skipCelebrations(page));
 
     test('no screen is wider than the phone', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });

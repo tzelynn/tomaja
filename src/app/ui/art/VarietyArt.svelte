@@ -1,9 +1,8 @@
 <!-- One collectable tomato variety. Fixed viewBox 0 0 64 64; replaceable art. -->
 <script lang="ts">
+  import { varietyShape } from './variety-shape';
   let { id, colour, size = 64, locked = false }: { id: string; colour: string; size?: number; locked?: boolean } = $props();
-  const shape = $derived(
-    id === 'yellow-pear' ? 'pear' : id === 'roma' || id === 'san-marzano' ? 'oblong' : id === 'beefsteak' || id === 'brandywine' ? 'flat' : id === 'cherry' ? 'cherry' : 'round',
-  );
+  const shape = $derived(varietyShape(id));
   const fill = $derived(locked ? '#e7dccb' : colour);
 </script>
 

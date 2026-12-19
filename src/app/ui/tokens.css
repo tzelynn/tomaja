@@ -70,7 +70,9 @@
   --specimen: clamp(96px, 32vw, 144px);
 
   --tap: 48px;
-  --column: 480px;
+  --column: 680px; /* focused column: lessons, watering, sheets */
+  --page: 1180px; /* everything else grows with the screen up to this */
+  --rail-w: 104px; /* side navigation on wide screens */
   --tabbar-h: 64px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

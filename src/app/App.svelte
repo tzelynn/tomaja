@@ -62,14 +62,15 @@
     font-weight: 800;
   }
   .page {
-    max-width: var(--column);
+    max-width: var(--page);
     margin: 0 auto;
     padding: calc(var(--space-4) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
       calc(var(--tabbar-h) + var(--space-6) + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
   }
   @media (min-width: 720px) {
     .page {
-      padding-bottom: var(--space-7);
+      max-width: calc(var(--page) + var(--rail-w));
+      padding: var(--space-6) var(--space-6) var(--space-7) calc(var(--rail-w) + var(--space-6));
     }
   }
 </style>

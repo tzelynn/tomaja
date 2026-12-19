@@ -197,6 +197,7 @@
 
 <style>
   .settings {
+    max-width: 640px;
     display: grid;
     gap: var(--space-5);
   }

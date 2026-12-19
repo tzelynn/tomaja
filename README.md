@@ -5,6 +5,19 @@ pattern is a plant; recalling it over days and weeks grows it from sprout to rip
 
 - Product spec: [specs/mvp.md](specs/mvp.md) · Build plan: [specs/implementation-plan.md](specs/implementation-plan.md)
 - Stack: Svelte 5 SPA (PWA) + one Cloudflare Worker (Hono) + D1. All learning logic runs on the device.
+- Design ideas for later: [specs/design-ideas.md](specs/design-ideas.md)
+
+## Screenshots
+
+![The garden on a desktop: Toma and the day's buttons on the left, the tomato patch on the right](docs/screenshots/home-desktop.png)
+
+<p>
+  <img src="docs/screenshots/home-phone.png" width="260" alt="The garden on a phone: Toma, the watering button, and the tomato patch where each variety grows in its own pot">
+  <img src="docs/screenshots/new-variety-phone.png" width="260" alt="Celebration when new tomato varieties are earned">
+  <img src="docs/screenshots/words-phone.png" width="260" alt="The seed catalogue's words, each with its own plant at its growth stage">
+</p>
+
+![The seed catalogue on a desktop: the hiragana table, each character with its plant, beside the combinations](docs/screenshots/catalogue-desktop.png)
 
 ## Develop
 

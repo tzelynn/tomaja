@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shouldIgnoreShortcut } from '../keyboard';
   import { go, router, type Route } from '../router.svelte';
+  import Toma from '../art/Toma.svelte';
   const tabs: { route: Route; label: string; key: string; icon: string }[] = [
     { route: 'garden', label: 'Garden', key: 'g', icon: 'M12 21v-7m0 0c-4 0-6-3-6-6 3 0 6 2 6 6zm0 0c0-4 3-6 6-6 0 3-2 6-6 6z' },
     { route: 'catalogue', label: 'Catalogue', key: 'c', icon: 'M5 4h10l4 4v12H5zM9 9h6M9 13h6M9 17h4' },
@@ -21,6 +22,7 @@
 <svelte:window {onkeydown} />
 
 <nav aria-label="Main">
+  <div class="brand" aria-hidden="true"><Toma size={44} /><span>tomaja</span></div>
   {#each tabs as t}
     <a
       href={t.route === 'garden' ? '#/' : `#/${t.route}`}
@@ -44,11 +46,15 @@
     position: fixed;
     inset: auto 0 0 0;
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 var(--space-2) env(safe-area-inset-bottom);
     display: flex;
-    background: var(--white);
+    background: rgba(255, 253, 249, 0.94);
+    backdrop-filter: blur(8px);
     border-top: 2px solid var(--cream-deep);
     z-index: 10;
+  }
+  .brand {
+    display: none;
   }
   a {
     flex: 1;
@@ -61,6 +67,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     min-height: var(--tap);
+    position: relative;
   }
   a[aria-current='page'] {
     color: var(--tomato-ink);
@@ -68,23 +75,58 @@
   a[aria-current='page'] svg {
     transform: translateY(-2px) scale(1.1);
   }
+  a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    width: 44px;
+    height: 30px;
+    border-radius: var(--radius-full);
+    background: var(--tomato-soft);
+    opacity: 0.7;
+    z-index: -1;
+  }
   svg {
     transition: transform 0.2s var(--spring);
   }
   @media (min-width: 720px) {
     nav {
       inset: 0 auto 0 0;
-      width: 96px;
+      width: var(--rail-w);
       height: auto;
       flex-direction: column;
-      justify-content: center;
-      gap: var(--space-4);
+      align-items: stretch;
+      gap: var(--space-2);
       border-top: none;
       border-right: 2px solid var(--cream-deep);
-      padding-bottom: 0;
+      padding: var(--space-5) var(--space-2);
+    }
+    .brand {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      margin-bottom: var(--space-5);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: var(--tomato-ink);
     }
     a {
       flex: 0 0 72px;
+      border-radius: var(--radius-m);
+      transition: background 0.15s ease;
+    }
+    a[aria-current='page'] {
+      background: var(--tomato-soft);
+    }
+    a[aria-current='page']::before {
+      display: none;
+    }
+  }
+  @media (min-width: 720px) and (hover: hover) {
+    a:hover:not([aria-current='page']) {
+      background: var(--cream-deep);
+      color: var(--ink);
     }
   }
 </style>

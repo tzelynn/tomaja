@@ -122,6 +122,11 @@ test('the entire game can be played with the keyboard alone', async ({ page }) =
   await page.keyboard.press('w');
   await expect(page.getByText('Extra watering — just for practice')).toBeVisible();
   await page.keyboard.press('Escape');
+  // The first lesson earned a variety: its celebration takes focus and Enter puts it away.
+  await expect(page.getByRole('dialog', { name: 'Cherry' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to my patch' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Cherry' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Plant new seeds' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Water your garden' })).toBeVisible();
 });

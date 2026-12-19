@@ -5,6 +5,7 @@
   import { app } from '../../store/progress.svelte';
   import Plant from '../art/Plant.svelte';
   import VarietyArt from '../art/VarietyArt.svelte';
+  import { varietyHint } from '../varieties.svelte';
 
   const total = $derived((app.version, totalTomatoes(app.progress)));
   const earned = $derived((app.version, new Set(varieties(app.content, app.progress).map((v) => v.id))));
@@ -15,14 +16,6 @@
     return counts;
   });
 
-  function hint(c: (typeof app.content.index.varieties)[number]['condition']): string {
-    if ('tomatoes' in c) return `Collect ${c.tomatoes} tomatoes`;
-    if ('sunnyDays' in c) return `Tend your garden on ${c.sunnyDays} days`;
-    if ('ripe' in c) return c.ripe === 1 ? 'Ripen your first plant' : `Ripen ${c.ripe} plants`;
-    if ('firstLesson' in c) return 'Plant your first seeds';
-    const unit = app.content.index.units.find((u) => u.id === c.unitComplete);
-    return c.unitComplete === 'hira-combos' ? 'Finish all of hiragana' : c.unitComplete === 'kata-more' ? 'Finish all of katakana' : `Finish ${unit?.title ?? 'a bed'}`;
-  }
 </script>
 
 <div class="basket">
@@ -40,7 +33,7 @@
         <li class:got>
           <VarietyArt id={v.id} colour={v.colour} size={64} locked={!got} />
           <p class="name">{got ? v.name : '???'}</p>
-          <p class="small">{got ? v.trivia : hint(v.condition)}</p>
+          <p class="small">{got ? v.trivia : varietyHint(v.condition)}</p>
         </li>
       {/each}
     </ul>
@@ -97,7 +90,7 @@
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: var(--space-3);
   }
   .varieties li {
@@ -125,6 +118,7 @@
     padding: 0;
     margin: 0;
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--space-2);
   }
   .stats li {
