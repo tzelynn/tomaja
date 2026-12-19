@@ -61,3 +61,8 @@ npm run deploy                       # build → apply D1 migrations remotely �
 Syncing stays closed (503) until `SIGNUP_CODE` is set. Rotating it (`wrangler secret put SIGNUP_CODE`)
 leaves gardens and signed-in devices alone. `MAX_GARDENS` (default 500) caps database use.
 A daily cron removes expired sessions and stale throttle rows.
+
+Every push to `main` deploys automatically (`.github/workflows/deploy.yml`: type-check → tests →
+`npm run deploy`). It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with
+*Workers Scripts: Edit* and *D1: Edit*) and `CLOUDFLARE_ACCOUNT_ID`. It can also be run by hand
+from the Actions tab.

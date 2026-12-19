@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the running one instead of cancelling a half-applied migration.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # KanjiVG and the font are downloaded once into .cache/ by the build scripts.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: build-cache-${{ hashFiles('scripts/build-strokes.ts', 'scripts/subset-font.ts') }}
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Unit + worker tests
+        run: npm test
+
+      # validate --strict-audio → build → D1 migrations (remote) → wrangler deploy
+      - name: Deploy
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
