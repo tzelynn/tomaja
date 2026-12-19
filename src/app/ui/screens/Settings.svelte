@@ -165,7 +165,7 @@
     <h2 id="credits-h">Credits & privacy</h2>
     <ul class="credits small">
       <li>Stroke order data from <a href="https://kanjivg.tagaini.net/" rel="noopener">KanjiVG</a> by Ulrich Apel, CC BY-SA 3.0. Derived stroke files are shared under the same licence.</li>
-      <li>Fonts: <a href="https://fonts.google.com/specimen/Klee+One" rel="noopener">Klee One</a> (Japanese) and <a href="https://fonts.google.com/specimen/M+PLUS+Rounded+1c" rel="noopener">M PLUS Rounded 1c</a>, SIL Open Font License 1.1.</li>
+      <li>Fonts: <a href="https://fonts.google.com/specimen/Noto+Sans+JP" rel="noopener">Noto Sans JP</a> (Japanese) and <a href="https://fonts.google.com/specimen/M+PLUS+Rounded+1c" rel="noopener">M PLUS Rounded 1c</a>, SIL Open Font License 1.1.</li>
       <li>Scheduling: <a href="https://github.com/open-spaced-repetition/ts-fsrs" rel="noopener">ts-fsrs</a> (FSRS), MIT.</li>
       <li>Pronunciation: recordings from <a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-jpn" rel="noopener">Lingua Libre</a> on Wikimedia Commons, mostly by Fukujinzuke, CC BY 4.0 (some CC BY-SA 4.0 / CC0; each clip's source is listed in the project's audio manifest). Other clips are synthesised with <a href="https://voicevox.hiroshiba.jp/" rel="noopener">VOICEVOX</a> (<span lang="ja">VOICEVOX:四国めたん</span>). Where neither exists, your device's Japanese voice.</li>
       <li>Privacy: without a synced garden nothing leaves this device. A synced garden stores only its name and your learning progress. No email, no analytics, no third-party requests.</li>
