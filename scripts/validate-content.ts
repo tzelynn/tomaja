@@ -65,9 +65,35 @@ export function validate(s: Source, opts: { strictAudio?: boolean } = {}): { err
     for (const id of r.requires) if (!byId.has(id)) errors.push(`${v.id}: needs ${id}, which is not an item`);
   }
 
-  // grammar
+  // categories and example sentences: every tile must be a word or a function word, so it can be glossed
   const vocabJp = new Map(s.vocab.map((v) => [v.jp, v.id]));
   const fw = new Set(s.grammar.functionWords);
+  for (const w of fw) {
+    const g = s.grammar.functionWordGlosses?.[w];
+    if (!g?.romaji?.trim() || !g?.en?.trim()) errors.push(`function word ${w}: gloss (romaji and en) missing`);
+  }
+  const catIds = new Set<string>();
+  for (const c of s.categories) {
+    if (catIds.has(c.id)) errors.push(`category ${c.id} listed twice`);
+    if (!c.title?.trim()) errors.push(`category ${c.id}: title missing`);
+    catIds.add(c.id);
+  }
+  const usedCats = new Set<string>();
+  for (const v of s.vocab) {
+    if (!catIds.has(v.category)) errors.push(`${v.id}: unknown category "${v.category}"`);
+    usedCats.add(v.category);
+    if (!v.sentences?.length) errors.push(`${v.id}: needs at least one example sentence`);
+    for (const ex of v.sentences ?? []) {
+      const where = `${v.id}: sentence "${ex.tiles.join(' ')}"`;
+      for (const t of ex.tiles) if (!fw.has(t) && !vocabJp.has(t)) errors.push(`${where}: tile "${t}" is neither a known word nor an allowed function word`);
+      if (!ex.tiles.includes(v.jp)) errors.push(`${where}: does not use the word`);
+      if (ex.tiles.join('') !== ex.reading) errors.push(`${where}: reading "${ex.reading}" does not match tiles`);
+      if (!ex.en?.trim()) errors.push(`${where}: English missing`);
+    }
+  }
+  for (const id of catIds) if (!usedCats.has(id)) warnings.push(`category ${id} has no words`);
+
+  // grammar
   for (const g of s.grammar.patterns) {
     if (!g.examples.length) errors.push(`${g.id}: no examples`);
     const used = new Set<string>();

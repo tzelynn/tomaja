@@ -52,7 +52,7 @@ export function checkAnswer(q: Question, answer: number | string | string[]): bo
     case 'type':
       return typeof answer === 'string' && matchRomaji(answer, q.accept);
     case 'tiles':
-      return Array.isArray(answer) && answer.join('') === q.answer.join('');
+      return Array.isArray(answer) && (answer.join('') === q.answer.join('') || !!q.alternatives?.includes(answer.join('')));
   }
 }
 

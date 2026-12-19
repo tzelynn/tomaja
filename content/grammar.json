@@ -12,8 +12,67 @@
     "です",
     "じゃ",
     "ありません",
-    "な"
+    "な",
+    "と"
   ],
+  "functionWordGlosses": {
+    "は": {
+      "romaji": "wa",
+      "en": "topic marker: “as for …” (written は, read wa)"
+    },
+    "が": {
+      "romaji": "ga",
+      "en": "marks who or what does or has something"
+    },
+    "を": {
+      "romaji": "o",
+      "en": "marks the object of the verb"
+    },
+    "に": {
+      "romaji": "ni",
+      "en": "to / at / in / on (a place or a time)"
+    },
+    "へ": {
+      "romaji": "e",
+      "en": "towards (written へ, read e)"
+    },
+    "で": {
+      "romaji": "de",
+      "en": "at (where it happens) / by (how)"
+    },
+    "の": {
+      "romaji": "no",
+      "en": "’s / of: links two nouns"
+    },
+    "も": {
+      "romaji": "mo",
+      "en": "also, too"
+    },
+    "か": {
+      "romaji": "ka",
+      "en": "turns the sentence into a question"
+    },
+    "です": {
+      "romaji": "desu",
+      "en": "is / am / are (polite)"
+    },
+    "じゃ": {
+      "romaji": "ja",
+      "en": "with ありません: is not"
+    },
+    "ありません": {
+      "romaji": "arimasen",
+      "en": "with じゃ: is not"
+    },
+    "な": {
+      "romaji": "na",
+      "en": "joins a な-adjective to a noun"
+    },
+    "と": {
+      "romaji": "to",
+      "en": "and / together with"
+    }
+  },
   "patterns": [
     {
       "id": "g:wa-desu",

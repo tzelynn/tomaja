@@ -43,14 +43,32 @@ export interface Vocab {
   romaji: string;
   meaning: string;
   altMeanings: string[];
+  /** Id of a VocabCategory: groups the catalogue. */
+  category: string;
+  /** Example sentences using the word. Every tile is a word's jp or a function word; one tile is this word. */
+  sentences: Sentence[];
 }
 
-export interface GrammarExample {
-  /** Tiles in order. Each tile is a word's jp or an allowed function word. */
+/** A sentence built from tiles: known words and function words (particles, です …). */
+export interface Sentence {
   tiles: string[];
   /** Full kana reading as spoken (particle は is still written は). */
   reading: string;
   en: string;
+}
+
+export interface VocabCategory {
+  id: string;
+  title: string;
+}
+
+/** What a function word means, shown when the learner hovers or taps it in a sentence. */
+export interface Gloss {
+  romaji: string;
+  en: string;
+}
+
+export interface GrammarExample extends Sentence {
   /** Index of the tile to blank out in fill-the-particle exercises. */
   blank?: number;
 }
@@ -108,6 +126,10 @@ export interface ContentIndex {
   varieties: Variety[];
   /** Allowed grammar function-word tiles (particles, copula …). */
   functionWords: string[];
+  /** Function word → meaning. Optional: indexes built before it existed lack it. */
+  functionWordGlosses?: Record<string, Gloss>;
+  /** Word groups for the catalogue, in display order. */
+  vocabCategories?: VocabCategory[];
 }
 
 export interface UnitContent {

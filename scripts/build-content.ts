@@ -50,6 +50,8 @@ export function buildContent(outDir = join(ROOT, 'public')) {
     confusables: s.confusables,
     varieties: s.varieties,
     functionWords: s.grammar.functionWords,
+    functionWordGlosses: s.grammar.functionWordGlosses,
+    vocabCategories: s.categories,
   };
   const body = JSON.stringify(index);
   writeFileSync(join(contentDir, 'index.json'), JSON.stringify({ version: hash(body), ...index }));

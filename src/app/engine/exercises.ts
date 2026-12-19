@@ -1,9 +1,10 @@
-import type { Grammar, Item, ItemId, Kana, Rule, Vocab } from '../../shared/content-types';
+import type { Grammar, Item, ItemId, Kana, Rule, Sentence, Vocab } from '../../shared/content-types';
 import { readingOf } from '../../shared/content-types';
 import { tokenizeKana } from '../../shared/tokenize';
 import type { ContentDb } from './content';
 import { isLearned, type Progress } from './progress';
 import { pick, shuffle, type Rng } from './rng';
+import { alternativeOrders, pickSentence, sentenceGlosses, type TileGloss } from './sentence';
 import { isGrown, stageIndex, stageOf, type Stage } from './stage';
 
 export interface Prompt {
@@ -16,8 +17,16 @@ export interface Prompt {
   /** Reading to play. Questions that are "hear → pick" set `listen`. */
   audio?: string;
   listen?: boolean;
-  /** Grammar fill: the sentence tiles with `blank` hidden. */
-  sentence?: { tiles: string[]; blank: number };
+  /** A sentence: `blank` is hidden (fill it in), `highlight` is the word asked about. */
+  sentence?: SentencePrompt;
+}
+
+export interface SentencePrompt {
+  tiles: string[];
+  blank?: number;
+  highlight?: number;
+  /** Per tile, what it means (null: not explained, e.g. the answer). */
+  glosses: (TileGloss | null)[];
 }
 
 export interface Option {
@@ -34,6 +43,7 @@ export type QuestionMode =
   | 'rule-type'
   | 'word-meaning'
   | 'meaning-word'
+  | 'fill-word'
   | 'build-word'
   | 'hear-meaning'
   | 'type-word'
@@ -49,6 +59,10 @@ interface Base {
   revealAudio: string;
   /** Shown after answering. */
   revealText: string;
+  /** A second line under revealText, e.g. the whole sentence and its translation. */
+  revealNote?: string;
+  /** Plant label shown on request; the UI derives one from the item when absent. */
+  hint?: string;
 }
 
 export interface ChoiceQuestion extends Base {
@@ -69,6 +83,8 @@ export interface TilesQuestion extends Base {
   /** Tiles to choose from (shuffled, may include distractors). */
   tiles: string[];
   answer: string[];
+  /** Other correct orders, joined (see alternativeOrders). */
+  alternatives?: string[];
 }
 export type Question = ChoiceQuestion | TypeQuestion | TilesQuestion;
 
@@ -248,9 +264,12 @@ function vocabDistractors(db: ContentDb, p: Progress, item: Vocab, rng: Rng): Vo
   const all = [...db.items.values()].filter((i): i is Vocab => i.kind === 'vocab' && i.id !== item.id);
   const differs = (v: Vocab) => v.meaning !== item.meaning && v.jp !== item.jp;
   const learned = shuffle(all.filter((v) => isLearned(p, v.id) && differs(v)), rng);
+  // Same group first (other foods for a food): closer to the answer, so the sentence must be read.
+  const sameGroup = learned.filter((v) => v.category === item.category);
   const rest = nearest(db, item.id, all.filter((v) => !isLearned(p, v.id) && differs(v)));
   const out: Vocab[] = [];
-  for (const v of [...learned, ...rest]) {
+  for (const v of [...sameGroup.slice(0, 2), ...learned, ...rest]) {
+    if (out.includes(v)) continue;
     if (out.length >= N_OPTIONS - 1) break;
     if (out.some((o) => o.meaning === v.meaning)) continue;
     out.push(v);
@@ -258,49 +277,91 @@ function vocabDistractors(db: ContentDb, p: Progress, item: Vocab, rng: Rng): Vo
   return out;
 }
 
-function vocabQuestion(db: ContentDb, p: Progress, item: Vocab, grown: boolean, ctx: ExerciseContext): Question {
-  const romaji = showRomajiFor(db, p, item.jp) ? item.romaji : undefined;
-  const base = {
+function vocabBase(item: Vocab) {
+  return {
     itemId: item.id,
     revealAudio: item.reading,
     revealText: `${item.jp} (${item.romaji}) = ${item.meaning}`,
   };
-  const r = ctx.rng();
-  if (grown && r < 0.75) {
-    const tokens = tokenizeKana(item.jp, db.lookup).map((t) => t.text);
-    return {
-      ...base,
-      type: 'tiles',
-      mode: 'build-word',
-      instruction: 'Build the word',
-      prompt: { en: item.meaning },
-      tiles: shuffle([...tokens, ...tileDistractors(db, p, tokens, 3, ctx.rng)], ctx.rng),
-      answer: tokens,
-    };
-  }
+}
+
+const sentenceLine = (ex: Sentence) => `${ex.tiles.join(' ')} — ${ex.en}`;
+
+/** See the word in a sentence (or alone), pick its meaning. The other words can be looked up. */
+function wordMeaning(db: ContentDb, p: Progress, item: Vocab, ctx: ExerciseContext): Question {
+  const romaji = showRomajiFor(db, p, item.jp) ? item.romaji : undefined;
   const opts = shuffle([item, ...vocabDistractors(db, p, item, ctx.rng)], ctx.rng);
-  if (grown) {
-    return {
-      ...base,
-      type: 'choice',
-      mode: 'meaning-word',
-      instruction: 'Which word means this?',
-      prompt: { en: item.meaning },
-      options: opts.map((v) => ({ label: v.jp, ja: true })),
-      answer: opts.indexOf(item),
-      notes: vocabNotes(opts),
-    };
-  }
+  const ex = pickSentence(db, p, item, ctx.rng);
+  const at = ex ? ex.tiles.indexOf(item.jp) : -1;
   return {
-    ...base,
+    ...vocabBase(item),
     type: 'choice',
     mode: 'word-meaning',
-    instruction: 'What does this mean?',
-    prompt: { ja: item.jp, romaji, audio: item.reading },
+    instruction: ex ? `What does ${item.jp} mean here?` : 'What does this mean?',
+    prompt: ex
+      ? { sentence: { tiles: ex.tiles, highlight: at, glosses: sentenceGlosses(db, ex.tiles, [at]) }, romaji, audio: item.reading }
+      : { ja: item.jp, romaji, audio: item.reading },
     options: opts.map((v) => ({ label: v.meaning, ja: false })),
     answer: opts.indexOf(item),
     notes: vocabNotes(opts),
+    revealNote: ex ? sentenceLine(ex) : undefined,
   };
+}
+
+/** Pick the word: in a sentence with it missing (English given), or from its meaning alone. */
+function meaningWord(db: ContentDb, p: Progress, item: Vocab, ctx: ExerciseContext): Question {
+  const opts = shuffle([item, ...vocabDistractors(db, p, item, ctx.rng)], ctx.rng);
+  const ex = pickSentence(db, p, item, ctx.rng);
+  const common = {
+    ...vocabBase(item),
+    type: 'choice' as const,
+    options: opts.map((v) => ({ label: v.jp, ja: true })),
+    answer: opts.indexOf(item),
+    notes: vocabNotes(opts),
+  };
+  if (!ex) return { ...common, mode: 'meaning-word', instruction: 'Which word means this?', prompt: { en: item.meaning } };
+  const blank = ex.tiles.indexOf(item.jp);
+  return {
+    ...common,
+    mode: 'fill-word',
+    instruction: 'Fill in the missing word',
+    prompt: { en: ex.en, sentence: { tiles: ex.tiles, blank, glosses: sentenceGlosses(db, ex.tiles, [blank]) } },
+    revealNote: sentenceLine(ex),
+    hint: `${item.meaning} — starts with ${[...item.jp][0]}`,
+  };
+}
+
+function buildWord(db: ContentDb, p: Progress, item: Vocab, ctx: ExerciseContext): Question {
+  const tokens = tokenizeKana(item.jp, db.lookup).map((t) => t.text);
+  return {
+    ...vocabBase(item),
+    type: 'tiles',
+    mode: 'build-word',
+    instruction: 'Build the word',
+    prompt: { en: item.meaning },
+    tiles: shuffle([...tokens, ...tileDistractors(db, p, tokens, 3, ctx.rng)], ctx.rng),
+    answer: tokens,
+  };
+}
+
+/** Put one of the word's sentences in order. Only sentences the learner can read. */
+function orderWordSentence(db: ContentDb, p: Progress, item: Vocab, ctx: ExerciseContext): Question | undefined {
+  const ex = pickSentence(db, p, item, ctx.rng, { readableOnly: true });
+  if (!ex || ex.tiles.length < 3) return undefined;
+  return {
+    ...orderSentence(db, ex, ctx.rng),
+    itemId: item.id,
+    revealNote: `${item.jp} (${item.romaji}) = ${item.meaning}`,
+    hint: `Starts with ${ex.tiles[0]}`,
+  };
+}
+
+function vocabQuestion(db: ContentDb, p: Progress, item: Vocab, grown: boolean, ctx: ExerciseContext): Question {
+  if (!grown) return wordMeaning(db, p, item, ctx);
+  const r = ctx.rng();
+  if (r < 0.4) return buildWord(db, p, item, ctx);
+  if (r < 0.7) return orderWordSentence(db, p, item, ctx) ?? buildWord(db, p, item, ctx);
+  return meaningWord(db, p, item, ctx);
 }
 
 const kanaNotes = (ks: Kana[]) => ks.map((k) => `${k.char} = ${k.romaji}`);
@@ -362,17 +423,12 @@ function ladderQuestion(db: ContentDb, p: Progress, item: Item, level: number, c
     case 'grammar':
       return grammarQuestion(db, item, level >= 1, ctx);
     case 'vocab': {
-      const base = {
-        itemId: item.id,
-        revealAudio: item.reading,
-        revealText: `${item.jp} (${item.romaji}) = ${item.meaning}`,
-      };
-      if (level <= 0) return vocabQuestion(db, p, item, false, ctx);
+      if (level <= 0) return wordMeaning(db, p, item, ctx);
       if (level === 1) {
-        const opts = shuffle([item, ...vocabDistractors(db, p, item, ctx.rng)], ctx.rng);
-        if (ctx.canListen(item.reading) && ctx.rng() < 0.5) {
+        if (ctx.canListen(item.reading) && ctx.rng() < 0.4) {
+          const opts = shuffle([item, ...vocabDistractors(db, p, item, ctx.rng)], ctx.rng);
           return {
-            ...base,
+            ...vocabBase(item),
             type: 'choice',
             mode: 'hear-meaning',
             instruction: 'What did you hear?',
@@ -382,31 +438,16 @@ function ladderQuestion(db: ContentDb, p: Progress, item: Item, level: number, c
             notes: vocabNotes(opts),
           };
         }
-        return {
-          ...base,
-          type: 'choice',
-          mode: 'meaning-word',
-          instruction: 'Which word means this?',
-          prompt: { en: item.meaning },
-          options: opts.map((v) => ({ label: v.jp, ja: true })),
-          answer: opts.indexOf(item),
-          notes: vocabNotes(opts),
-        };
+        return meaningWord(db, p, item, ctx);
       }
-      if (ctx.rng() < 0.5) {
-        const tokens = tokenizeKana(item.jp, db.lookup).map((t) => t.text);
-        return {
-          ...base,
-          type: 'tiles',
-          mode: 'build-word',
-          instruction: 'Build the word',
-          prompt: { en: item.meaning },
-          tiles: shuffle([...tokens, ...tileDistractors(db, p, tokens, 3, ctx.rng)], ctx.rng),
-          answer: tokens,
-        };
+      const r = ctx.rng();
+      if (r < 0.34) return buildWord(db, p, item, ctx);
+      if (r < 0.67) {
+        const q = orderWordSentence(db, p, item, ctx);
+        if (q) return q;
       }
       return {
-        ...base,
+        ...vocabBase(item),
         type: 'type',
         mode: 'type-word',
         instruction: 'Read it: type the word in romaji',
@@ -453,26 +494,32 @@ function grammarQuestion(db: ContentDb, item: Grammar, grown: boolean, ctx: Exer
       type: 'choice',
       mode: 'particle',
       instruction: 'Fill the missing piece',
-      prompt: { en: ex.en, sentence: { tiles: ex.tiles, blank: ex.blank! } },
+      prompt: { en: ex.en, sentence: { tiles: ex.tiles, blank: ex.blank!, glosses: sentenceGlosses(db, ex.tiles, [ex.blank!]) } },
       options: labels.map((label) => ({ label, ja: true })),
       answer: labels.indexOf(correct),
       revealAudio: ex.reading,
       revealText: `${ex.tiles.join(' ')} — ${ex.en}`,
     };
   }
-  const ex = pick(item.examples, ctx.rng);
-  let tiles = shuffle(ex.tiles, ctx.rng);
-  // Make sure the shuffle actually changed something.
-  for (let i = 0; i < 5 && tiles.join('|') === ex.tiles.join('|') && ex.tiles.length > 1; i++) tiles = shuffle(ex.tiles, ctx.rng);
+  return { ...orderSentence(db, pick(item.examples, ctx.rng), ctx.rng), itemId: item.id };
+}
+
+/** Shuffled tiles of a sentence to put back in order. */
+function orderSentence(db: ContentDb, ex: Sentence, rng: Rng): Omit<TilesQuestion, 'itemId'> {
+  const alternatives = alternativeOrders(db, ex.tiles);
+  const solved = (ts: string[]) => ts.join('|') === ex.tiles.join('|') || alternatives.includes(ts.join(''));
+  let tiles = shuffle(ex.tiles, rng);
+  // Make sure the shuffle did not leave it already solved.
+  for (let i = 0; i < 8 && solved(tiles) && ex.tiles.length > 1; i++) tiles = shuffle(ex.tiles, rng);
   return {
-    itemId: item.id,
     type: 'tiles',
     mode: 'order-sentence',
     instruction: 'Put the sentence in order',
     prompt: { en: ex.en },
     tiles,
     answer: ex.tiles,
+    alternatives,
     revealAudio: ex.reading,
-    revealText: `${ex.tiles.join(' ')} — ${ex.en}`,
+    revealText: sentenceLine(ex),
   };
 }
