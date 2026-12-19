@@ -39,14 +39,16 @@ stay as they are, so the mystery holds.
 |---|---|
 | Black Krim | darker, greenish shoulders: a second path in `#4a2a2a` over the top third |
 | Brandywine | potato-leaf foliage in `VarietyPlant`: smooth, broader leaves (ellipse `ry` × 0.8, no midrib) |
-| Momotaro | pink blush: a soft lighter-pink radial highlight instead of the white glint |
+| Momotaro | a peach-like crease down one side (Momotaro is the peach boy; a blush was tried and read as a second highlight) |
 | Green Zebra | stripes are already on the fruit; add one faint stripe to the leaves only if it reads at 44 px, otherwise skip |
 | Golden Harvest | a tiny three-point crown above the calyx, in `#e0a92e` with a darker outline |
 | San Marzano | slightly pointed tip (oblong path instead of ellipse) to tell it apart from Roma |
 | First Light | a small four-ray sparkle beside the fruit (static, no animation) |
 
+**Status:** built.
+
 **How:** a `varietyDetail(id)` helper next to `varietyShape()` in `variety-shape.ts`, returning
-flags (`shoulders`, `blush`, `crown`, `potatoLeaf`, `pointed`, `sparkle`). The two art components
+flags (`stripes`, `shoulders`, `crease`, `pointed`, `potatoLeaf`, `crown`, `sparkle`). The two art components
 check those flags in their existing `{#if}` blocks. Keep the fixed viewBoxes. Unknown ids get
 no details, so future varieties need no code. Check at 44 px (next-harvest card), 68 px (patch),
 64 px (Basket) and 120 px (sheet). If a detail can't be read at 44 px, leave it out.

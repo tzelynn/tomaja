@@ -5,11 +5,13 @@
 -->
 <script lang="ts">
   import type { Stage } from '../../engine/stage';
-  import { varietyShape } from './variety-shape';
+  import { varietyDetail, varietyShape } from './variety-shape';
 
   let { id, colour, stage, size = 80, fresh = false }: { id: string; colour: string; stage: Stage; size?: number; fresh?: boolean } = $props();
 
   const shape = $derived(varietyShape(id));
+  // Only an earned (ripe) variety shows its own details: growing plants stay a mystery.
+  const detail = $derived(stage === 'ripe' ? varietyDetail(id) : {});
   const top = $derived({ seed: 70, sprout: 58, seedling: 44, flowering: 26, green: 16, ripe: 14 }[stage]);
   const fruitFill = $derived(stage === 'ripe' ? colour : '#a9d06a');
   // Where fruit hangs: cherries come in clusters, big varieties fewer and lower.
@@ -20,6 +22,8 @@
         ? [[28, 36], [52, 30]]
         : [[27, 34], [53, 27], [38, 51]],
   );
+  /** The highest fruit, which wears the crown. */
+  const topFruit = $derived(fruit.reduce((best, f, i) => (f[1] < fruit[best][1] ? i : best), 0));
   const leaves = $derived(
     [
       [31, 64, -28, 7],
@@ -47,8 +51,13 @@
       {/if}
       <path d="M40 72 C 37 {(72 + top) / 2 + 6}, 44 {(72 + top) / 2 - 6}, 40 {top}" stroke="#3a7a47" stroke-width="3" fill="none" stroke-linecap="round" />
       {#each leaves as [x, y, r, rx]}
-        <ellipse cx={x} cy={y} {rx} ry={rx * 0.55} fill="#4c9a5b" transform="rotate({r} {x} {y})" />
-        <path d="M{x - rx * 0.6} {y} h{rx * 1.2}" stroke="#3a7a47" stroke-width="0.8" opacity="0.6" transform="rotate({r} {x} {y})" />
+        {#if detail.potatoLeaf}
+          <!-- potato leaf: broad and smooth, no serrated midrib -->
+          <ellipse cx={x} cy={y} rx={rx * 1.05} ry={rx * 0.78} fill="#4c9a5b" transform="rotate({r} {x} {y})" />
+        {:else}
+          <ellipse cx={x} cy={y} {rx} ry={rx * 0.55} fill="#4c9a5b" transform="rotate({r} {x} {y})" />
+          <path d="M{x - rx * 0.6} {y} h{rx * 1.2}" stroke="#3a7a47" stroke-width="0.8" opacity="0.6" transform="rotate({r} {x} {y})" />
+        {/if}
       {/each}
       {#if stage === 'sprout'}
         <ellipse cx="34" cy={top} rx="6" ry="3.4" fill="#5aab69" transform="rotate(-25 34 {top})" />
@@ -75,7 +84,11 @@
               <circle r="4.4" fill={fruitFill} />
               <circle cx="-1.4" cy="-1.4" r="1.1" fill="#fff" opacity="0.55" />
             {:else if shape === 'oblong'}
-              <ellipse rx="5" ry="7" fill={fruitFill} />
+              {#if detail.pointed}
+                <path d="M0 -7 C3.4 -7 5 -3.5 5 0 C5 3.6 2.6 6.2 0 8 C-2.6 6.2 -5 3.6 -5 0 C-5 -3.5 -3.4 -7 0 -7Z" fill={fruitFill} />
+              {:else}
+                <ellipse rx="5" ry="7" fill={fruitFill} />
+              {/if}
               <ellipse cx="-2" cy="-2" rx="1.1" ry="2" fill="#fff" opacity="0.5" />
             {:else if shape === 'flat'}
               <path d="M-9 1 q0 -7 9 -7 q9 0 9 7 q0 7 -9 7 q-9 0 -9 -7z" fill={fruitFill} />
@@ -86,14 +99,26 @@
               <ellipse cx="-2.6" cy="3" rx="1" ry="1.8" fill="#fff" opacity="0.5" />
             {:else}
               <circle r="6.5" fill={fruitFill} />
-              {#if id === 'green-zebra' && stage === 'ripe'}
+              {#if detail.shoulders}
+                <path d="M-6 -2.5 A6.5 6.5 0 0 1 6 -2.5 Q0 -4.6 -6 -2.5Z" fill="#2f3a1a" opacity="0.55" />
+              {/if}
+              {#if detail.crease}
+                <path d="M1 -5.5 q2.6 3 1.2 11.6" stroke="#b8323a" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.4" />
+              {/if}
+              {#if detail.stripes}
                 <path d="M-3 -5 q2 5 0 10 M2 -6 q2 6 0 12" stroke="#e8e36a" stroke-width="1.2" fill="none" opacity="0.85" />
               {/if}
               <ellipse cx="-2.4" cy="-2.2" rx="1.4" ry="1.8" fill="#fff" opacity="0.5" />
             {/if}
             <path d="M0 -6.5 l-2.6 -0.8 l1.6 1.6 l-2.2 0.9 l3.2 -0.2 l0 1.6 l0 -1.6 l3.2 0.2 l-2.2 -0.9 l1.6 -1.6z" fill="#3a7a47" />
+            {#if detail.crown && i === topFruit}
+              <path d="M-4 -10 L-3.4 -15 L-1.5 -12.8 L0 -16.2 L1.5 -12.8 L3.4 -15 L4 -10Z" fill="#ffd257" stroke="#a8740f" stroke-width="0.8" stroke-linejoin="round" />
+            {/if}
           </g></g>
         {/each}
+      {/if}
+      {#if detail.sparkle}
+        <path d="M66 6 Q66.8 10.2 71 11 Q66.8 11.8 66 16 Q65.2 11.8 61 11 Q65.2 10.2 66 6Z" fill="#ffd257" stroke="#c98a12" stroke-width="0.8" stroke-linejoin="round" />
       {/if}
     </g>
   {/if}
