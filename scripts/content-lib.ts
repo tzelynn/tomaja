@@ -1,7 +1,7 @@
 // Loads /content source files and derives what both validation and the build need.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Grammar, Item, ItemId, Kana, Rule, Unit, Variety, Vocab } from '../src/shared/content-types';
+import type { Gloss, Grammar, Item, ItemId, Kana, Rule, Unit, Variety, Vocab, VocabCategory } from '../src/shared/content-types';
 import { readingOf } from '../src/shared/content-types';
 import { requiredKana, type KanaLookup } from '../src/shared/tokenize';
 
@@ -18,7 +18,8 @@ export interface Source {
   hira: (Kana | Rule)[];
   kata: (Kana | Rule)[];
   vocab: Vocab[];
-  grammar: { functionWords: string[]; patterns: Grammar[] };
+  grammar: { functionWords: string[]; functionWordGlosses: Record<string, Gloss>; patterns: Grammar[] };
+  categories: VocabCategory[];
   confusables: ItemId[][];
   units: Unit[];
   varieties: Variety[];
@@ -36,7 +37,8 @@ export function loadSource(): Source {
     hira: read('kana.hiragana.json'),
     kata: read('kana.katakana.json'),
     vocab: read('vocab.json', []),
-    grammar: read('grammar.json', { functionWords: [], patterns: [] }),
+    grammar: read('grammar.json', { functionWords: [], functionWordGlosses: {}, patterns: [] }),
+    categories: read('categories.json', []),
     confusables: read('confusables.json', []),
     units: read('units.json'),
     varieties: read('varieties.json', []),
@@ -115,7 +117,10 @@ export function allReadings(s: Source): string[] {
     if (k.kind === 'kana') set.add(readingOf(k));
     else for (const ex of k.examples) set.add(ex.jp);
   }
-  for (const v of s.vocab) set.add(v.reading);
+  for (const v of s.vocab) {
+    set.add(v.reading);
+    for (const ex of v.sentences ?? []) set.add(ex.reading);
+  }
   for (const g of s.grammar.patterns) for (const ex of g.examples) set.add(ex.reading);
   return [...set];
 }

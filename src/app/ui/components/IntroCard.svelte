@@ -7,6 +7,9 @@
   import Button from './Button.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
   import StrokeOrder from './StrokeOrder.svelte';
+  import SentenceView from './SentenceView.svelte';
+  import { sentenceGlosses } from '../../engine/sentence';
+  import { app } from '../../store/progress.svelte';
 
   const AUTO_PLAY_DELAY_MS = 360;
 
@@ -99,6 +102,14 @@
         </div>
         <p class="meaning">{item.meaning}</p>
       </div>
+      {#if item.sentences?.[0]}
+        {@const ex = item.sentences[0]}
+        <div class="in-use">
+          <span class="tag">In a sentence</span>
+          <SentenceView size="s" tiles={ex.tiles} glosses={sentenceGlosses(app.content, ex.tiles)} highlight={ex.tiles.indexOf(item.jp)} />
+          <p class="muted ex-en">{ex.en}</p>
+        </div>
+      {/if}
     {:else}
       <p class="kind">New grammar</p>
       <div class="card">
@@ -205,6 +216,20 @@
     letter-spacing: 0.08em;
     color: var(--ink-soft);
     margin-bottom: 2px;
+  }
+  .in-use {
+    width: 100%;
+    max-width: 44ch;
+    display: grid;
+    gap: var(--space-1);
+    text-align: left;
+    background: var(--white);
+    border: 2px solid var(--cream-deep);
+    border-radius: var(--radius-m);
+    padding: var(--space-3) var(--space-4);
+  }
+  .ex-en {
+    font-size: var(--text-s);
   }
   .examples {
     list-style: none;

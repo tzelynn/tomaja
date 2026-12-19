@@ -13,6 +13,7 @@
   import RomajiInput from './RomajiInput.svelte';
   import TileBuilder from './TileBuilder.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
+  import SentenceView from './SentenceView.svelte';
   import Button from './Button.svelte';
 
   const PROMPT_AUDIO_DELAY_MS = 360;
@@ -54,6 +55,7 @@
   const item = $derived(app.item(q.itemId));
   const hint = $derived.by(() => {
     const it = item;
+    if (q.hint) return q.hint;
     if (!it) return '';
     if (it.kind === 'kana' || it.kind === 'rule') return it.mnemonic;
     if (it.kind === 'vocab') return q.mode === 'word-meaning' ? it.romaji : `${it.romaji} — starts with ${[...it.jp][0]}`;
@@ -220,6 +222,7 @@
 <section
   class="question"
   class:answered={finished !== null}
+  class:has-note={!!q.revealNote}
   aria-labelledby="q-instruction"
   data-answer={q.type === 'type' ? q.expected : q.type === 'tiles' ? JSON.stringify(q.answer) : undefined}
 >
@@ -230,16 +233,15 @@
       <SpeakerButton reading={q.prompt.audio ?? ''} size={96} label="Play the sound again" onplay={cancelPromptAudio} />
       <p class="listen-hint muted">Tap to hear again <kbd class="kbd-inline" aria-hidden="true">R</kbd></p>
     {:else if q.prompt.sentence}
-      <p class="sentence" lang="ja">
-        {#each q.prompt.sentence.tiles as t, i}
-          {#if i === q.prompt.sentence.blank}
-            <span class="blank" class:filled={finished !== null}>{finished !== null ? t : '？'}</span>
-          {:else}
-            <span>{t}</span>
-          {/if}
-        {/each}
-      </p>
-      <p class="en">{q.prompt.en}</p>
+      <SentenceView
+        tiles={q.prompt.sentence.tiles}
+        glosses={q.prompt.sentence.glosses}
+        blank={q.prompt.sentence.blank}
+        highlight={q.prompt.sentence.highlight}
+        revealed={finished !== null}
+      />
+      {#if q.prompt.romaji}<p class="romaji-help"><span lang="ja">{q.prompt.sentence.tiles[q.prompt.sentence.highlight ?? -1] ?? ''}</span> {q.prompt.romaji}</p>{/if}
+      {#if q.prompt.en}<p class="en">{q.prompt.en}</p>{/if}
     {:else}
       {#if q.prompt.ja}
         <p class="ja" class:long={q.prompt.ja.length > 2} lang="ja">{q.prompt.ja}</p>
@@ -307,6 +309,7 @@
             <p class="picked">You picked <span lang="ja">{q.notes[picked]}</span></p>
           {/if}
           <p class="reveal-text" lang="ja">{q.revealText}</p>
+          {#if q.revealNote}<p class="reveal-note" lang="ja">{q.revealNote}</p>{/if}
         </div>
         <SpeakerButton reading={q.revealAudio} size={46} onplay={pauseAutoAdvance} />
       </div>
@@ -324,6 +327,9 @@
   }
   .question.answered {
     padding-bottom: 196px;
+  }
+  .question.answered.has-note {
+    padding-bottom: 236px;
   }
   .instruction {
     font-size: var(--text-m);
@@ -365,23 +371,6 @@
   .en.big {
     font-size: var(--text-xl);
     font-weight: 800;
-  }
-  .sentence {
-    font-size: clamp(24px, 7vw, 32px);
-    font-weight: 700;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    justify-content: center;
-  }
-  .blank {
-    min-width: 1.6em;
-    border-bottom: 3px solid var(--tomato);
-    color: var(--tomato-ink);
-  }
-  .blank.filled {
-    border-color: var(--leaf);
-    color: var(--leaf-strong);
   }
   .answer-area {
     display: grid;
@@ -508,6 +497,11 @@
   .reveal-text {
     font-size: var(--text-m);
     font-weight: 700;
+    color: var(--ink);
+  }
+  .reveal-note {
+    font-size: var(--text-s);
+    font-weight: 600;
     color: var(--ink);
   }
   .picked {

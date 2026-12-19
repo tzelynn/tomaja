@@ -1,0 +1,15 @@
+[
+  { "id": "people", "title": "People & family" },
+  { "id": "pointing", "title": "This, that & where" },
+  { "id": "questions", "title": "Question words" },
+  { "id": "time", "title": "Time & days" },
+  { "id": "places", "title": "Places" },
+  { "id": "transport", "title": "Getting around" },
+  { "id": "food", "title": "Food & drink" },
+  { "id": "things", "title": "Things around you" },
+  { "id": "school", "title": "School & study" },
+  { "id": "nature", "title": "Nature & animals" },
+  { "id": "hobbies", "title": "Hobbies & sport" },
+  { "id": "describing", "title": "Describing words" },
+  { "id": "verbs", "title": "Doing words (verbs)" }
+]

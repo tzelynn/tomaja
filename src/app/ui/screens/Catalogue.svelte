@@ -1,6 +1,6 @@
 <!-- Seed catalogue: kana tables, words and grammar, each cell coloured by stage (spec §7.4). -->
 <script lang="ts">
-  import type { Item, ItemId, Kana, Script } from '../../../shared/content-types';
+  import type { Item, ItemId, Kana, Script, Vocab } from '../../../shared/content-types';
   import { isWilting, stageOf, STAGES, STAGE_LABELS, type Stage } from '../../engine/stage';
   import { app } from '../../store/progress.svelte';
   import ItemDetail from '../components/ItemDetail.svelte';
@@ -52,7 +52,19 @@
   }
 
   const tables = $derived((app.contentVersion, tab === 'hira' || tab === 'kata' ? kanaTables(tab) : null));
-  const words = $derived((app.contentVersion, [...app.content.items.values()].filter((i) => i.kind === 'vocab')));
+  const words = $derived((app.contentVersion, [...app.content.items.values()].filter((i): i is Vocab => i.kind === 'vocab')));
+
+  /** Words in their categories (content order), plus "Other" for any word without a known one. */
+  const groups = $derived.by(() => {
+    const cats = app.content.index.vocabCategories ?? [];
+    const known = new Set(cats.map((c) => c.id));
+    const out = cats.map((c) => ({ id: c.id, title: c.title, words: words.filter((w) => w.category === c.id) }));
+    const other = words.filter((w) => !known.has(w.category));
+    if (other.length) out.push({ id: 'other', title: cats.length ? 'Other' : 'Words', words: other });
+    return out.filter((g) => g.words.length);
+  });
+  let category = $state<string>('all');
+  const shownGroups = $derived(category === 'all' ? groups : groups.filter((g) => g.id === category));
   const grammar = $derived((app.contentVersion, [...app.content.items.values()].filter((i) => i.kind === 'grammar')));
 
   function stage(id: ItemId): Stage {
@@ -167,18 +179,33 @@
       </div>
     {/if}
   {:else if tab === 'words'}
-    <ul class="list">
-      {#each words as w}
-        {#if w.kind === 'vocab'}
-          <li>
-            <button class="line st-{stage(w.id)}" onclick={() => show(w)}>
-              <span lang="ja" class="jp">{w.jp}</span>
-              <span class="meaning">{stage(w.id) === 'seed' ? '' : w.meaning}</span>
-            </button>
-          </li>
-        {/if}
-      {/each}
-    </ul>
+    {#if groups.length > 1}
+      <label class="pick">
+        <span>Show</span>
+        <select bind:value={category}>
+          <option value="all">All groups</option>
+          {#each groups as g}<option value={g.id}>{g.title} ({g.words.length})</option>{/each}
+        </select>
+      </label>
+    {/if}
+    {#each shownGroups as g (g.id)}
+      <section class="group" aria-labelledby="group-{g.id}">
+        <h2 id="group-{g.id}">
+          {g.title}
+          <span class="count">{g.words.filter((w) => stage(w.id) !== 'seed').length}/{g.words.length}</span>
+        </h2>
+        <ul class="list">
+          {#each g.words as w}
+            <li>
+              <button class="line st-{stage(w.id)}" class:wilt={wilt(w.id)} onclick={() => show(w)}>
+                <span lang="ja" class="jp">{w.jp}</span>
+                <span class="meaning">{stage(w.id) === 'seed' ? '' : w.meaning}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/each}
   {:else}
     <ul class="list">
       {#each grammar as g}
@@ -288,6 +315,43 @@
   .r {
     font-size: 0.72rem;
     font-weight: 700;
+  }
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: 700;
+    font-size: var(--text-s);
+    color: var(--ink-soft);
+  }
+  .pick select {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--cream-deep);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+  }
+  .group {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .group h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .count {
+    font-size: var(--text-s);
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .line.wilt {
+    border: 2px dashed #7ec8e3;
   }
   .list {
     list-style: none;

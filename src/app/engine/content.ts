@@ -1,4 +1,4 @@
-import type { ContentIndex, Item, ItemId, ItemKind, Kana, Rule, UnitContent } from '../../shared/content-types';
+import type { ContentIndex, Item, ItemId, ItemKind, Kana, Rule, UnitContent, Vocab } from '../../shared/content-types';
 import type { KanaLookup } from '../../shared/tokenize';
 
 export interface IndexEntry {
@@ -18,6 +18,8 @@ export interface ContentDb {
   /** Character packets in teaching order. */
   kanaPackets: { unit: string; id: string; items: ItemId[] }[];
   lookup: KanaLookup;
+  /** Loaded words by how they are written, to explain sentence tiles. */
+  vocabByJp: Map<string, Vocab>;
 }
 
 export function createContentDb(index: ContentIndex, units: UnitContent[] = []): ContentDb {
@@ -46,6 +48,7 @@ export function createContentDb(index: ContentIndex, units: UnitContent[] = []):
     confusablesOf,
     kanaPackets,
     lookup: { byChar: new Map() },
+    vocabByJp: new Map(),
   };
   for (const u of units) addUnit(db, u);
   return db;
@@ -55,6 +58,7 @@ export function addUnit(db: ContentDb, unit: UnitContent): void {
   for (const item of unit.items) {
     db.items.set(item.id, item);
     if (item.kind === 'kana') db.lookup.byChar.set(item.char, item.id);
+    else if (item.kind === 'vocab') db.vocabByJp.set(item.jp, item);
   }
 }
 

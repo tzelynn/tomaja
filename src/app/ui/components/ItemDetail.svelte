@@ -7,12 +7,17 @@
   import Plant from '../art/Plant.svelte';
   import SpeakerButton from './SpeakerButton.svelte';
   import StrokeOrder from './StrokeOrder.svelte';
+  import SentenceView from './SentenceView.svelte';
+  import { sentenceGlosses } from '../../engine/sentence';
   import { shouldIgnoreShortcut } from '../keyboard';
 
   let { id }: { id: ItemId } = $props();
   const item = $derived((app.contentVersion, app.item(id)));
   const state = $derived((app.version, app.progress.items.get(id)));
   const stage = $derived(stageOf(state));
+  const category = $derived(
+    item?.kind === 'vocab' ? app.content.index.vocabCategories?.find((c) => c.id === item.category)?.title : undefined,
+  );
   const due = $derived(state && state.lastReview > 0 ? new Date(state.card.dueAt) : null);
   const dueText = $derived.by(() => {
     if (!due) return null;
@@ -56,12 +61,26 @@
       <p class="big word" lang="ja">{item.jp}</p>
       <p class="row"><strong>{item.romaji}</strong> <SpeakerButton reading={item.reading} /></p>
       <p class="meaning">{item.meaning}{item.altMeanings.length ? ` (${item.altMeanings.join(', ')})` : ''}</p>
+      {#if category}<p class="muted small">{category}</p>{/if}
+      {#if item.sentences?.length}
+        <ul>
+          {#each item.sentences as ex}
+            <li class="ex">
+              <SentenceView size="s" tiles={ex.tiles} glosses={sentenceGlosses(app.content, ex.tiles)} highlight={ex.tiles.indexOf(item.jp)} />
+              <span class="ex-foot"><span class="muted">{ex.en}</span> <SpeakerButton reading={ex.reading} size={40} /></span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     {:else}
       <p class="big word" lang="ja">{item.title}</p>
       <p>{item.explain}</p>
       <ul>
         {#each item.examples as ex}
-          <li><span lang="ja">{ex.tiles.join(' ')}</span><br /><span class="muted">{ex.en}</span> <SpeakerButton reading={ex.reading} size={40} /></li>
+          <li class="ex">
+            <SentenceView size="s" tiles={ex.tiles} glosses={sentenceGlosses(app.content, ex.tiles)} />
+            <span class="ex-foot"><span class="muted">{ex.en}</span> <SpeakerButton reading={ex.reading} size={40} /></span>
+          </li>
         {/each}
       </ul>
     {/if}
@@ -128,6 +147,17 @@
     gap: var(--space-2);
     text-align: left;
     width: 100%;
+  }
+  .ex {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .ex-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-s);
   }
   li {
     background: var(--cream);

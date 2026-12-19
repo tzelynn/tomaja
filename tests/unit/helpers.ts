@@ -16,6 +16,7 @@ export function realContent(): ContentDb {
   const index: ContentIndex = {
     version: 'test', units, items: entries, unitFiles: {}, audio: {},
     confusables: s.confusables, varieties: s.varieties, functionWords: s.grammar.functionWords,
+    functionWordGlosses: s.grammar.functionWordGlosses, vocabCategories: s.categories,
   };
   const unitContent: UnitContent[] = units.map((u) => ({
     unit: u.id, items: entries.filter((e) => e.unit === u.id).map((e) => items.get(e.id)!),

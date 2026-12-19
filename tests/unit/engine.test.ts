@@ -226,8 +226,9 @@ describe('exercises', () => {
       expect(['sound-kana', 'romaji-kana']).toContain(makeQuestion(db, p, 'h:あ', ctx(1, seed)).mode);
       expect(makeQuestion(db, p, 'h:あ', ctx(2, seed)).mode).toBe('type-romaji');
       expect(makeQuestion(db, p, 'v:いえ', ctx(0, seed)).mode).toBe('word-meaning');
-      expect(['hear-meaning', 'meaning-word']).toContain(makeQuestion(db, p, 'v:いえ', ctx(1, seed)).mode);
+      expect(['hear-meaning', 'fill-word']).toContain(makeQuestion(db, p, 'v:いえ', ctx(1, seed)).mode);
       const top = makeQuestion(db, p, 'v:いえ', ctx(2, seed));
+      // No sentence is readable yet (no kana learned), so no ordering exercise.
       expect(['build-word', 'type-word']).toContain(top.mode);
       if (top.type === 'type') expect(checkAnswer(top, 'ie')).toBe(true);
     }

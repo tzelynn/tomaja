@@ -8,6 +8,30 @@
     "meaning": "house",
     "altMeanings": [
       "home"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "おおきい",
+          "いえ",
+          "です"
+        ],
+        "reading": "おおきいいえです",
+        "en": "It's a big house."
+      },
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "わたし",
+          "の",
+          "いえ",
+          "です"
+        ],
+        "reading": "あれはわたしのいえです",
+        "en": "That over there is my house."
+      }
     ]
   },
   {
@@ -21,6 +45,35 @@
       "up",
       "on top",
       "top"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "つくえ",
+          "の",
+          "うえ",
+          "に",
+          "ほん",
+          "が",
+          "あります"
+        ],
+        "reading": "つくえのうえにほんがあります",
+        "en": "There's a book on the desk."
+      },
+      {
+        "tiles": [
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "ケーキ",
+          "が",
+          "あります"
+        ],
+        "reading": "テーブルのうえにケーキがあります",
+        "en": "There's a cake on the table."
+      }
     ]
   },
   {
@@ -30,7 +83,22 @@
     "reading": "かお",
     "romaji": "kao",
     "meaning": "face",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "ねこ",
+          "の",
+          "かお",
+          "は",
+          "ちいさい",
+          "です"
+        ],
+        "reading": "ねこのかおはちいさいです",
+        "en": "The cat's face is small."
+      }
+    ]
   },
   {
     "id": "v:えき",
@@ -41,6 +109,31 @@
     "meaning": "station",
     "altMeanings": [
       "train station"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "えき",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "えきはどこですか",
+        "en": "Where is the station?"
+      },
+      {
+        "tiles": [
+          "バス",
+          "で",
+          "えき",
+          "に",
+          "いきます"
+        ],
+        "reading": "バスでえきにいきます",
+        "en": "I go to the station by bus."
+      }
     ]
   },
   {
@@ -50,7 +143,28 @@
     "reading": "あかい",
     "romaji": "akai",
     "meaning": "red",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "あかい",
+          "かさ",
+          "です"
+        ],
+        "reading": "あかいかさです",
+        "en": "It's a red umbrella."
+      },
+      {
+        "tiles": [
+          "あかい",
+          "トマト",
+          "です"
+        ],
+        "reading": "あかいトマトです",
+        "en": "It's a red tomato."
+      }
+    ]
   },
   {
     "id": "v:おおきい",
@@ -61,6 +175,28 @@
     "meaning": "big",
     "altMeanings": [
       "large"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "おおきい",
+          "いえ",
+          "です"
+        ],
+        "reading": "おおきいいえです",
+        "en": "It's a big house."
+      },
+      {
+        "tiles": [
+          "おおきい",
+          "いぬ",
+          "が",
+          "います"
+        ],
+        "reading": "おおきいいぬがいます",
+        "en": "There's a big dog."
+      }
     ]
   },
   {
@@ -72,6 +208,30 @@
     "meaning": "here",
     "altMeanings": [
       "this place"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "ここ",
+          "は",
+          "えき",
+          "です"
+        ],
+        "reading": "ここはえきです",
+        "en": "This is the station."
+      },
+      {
+        "tiles": [
+          "ここ",
+          "に",
+          "ねこ",
+          "が",
+          "います"
+        ],
+        "reading": "ここにねこがいます",
+        "en": "There's a cat here."
+      }
     ]
   },
   {
@@ -81,7 +241,31 @@
     "reading": "あさ",
     "romaji": "asa",
     "meaning": "morning",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "あさはコーヒーをのみます",
+        "en": "I drink coffee in the morning."
+      },
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "さむい",
+          "です"
+        ],
+        "reading": "あさはさむいです",
+        "en": "Mornings are cold."
+      }
+    ]
   },
   {
     "id": "v:すし",
@@ -90,7 +274,31 @@
     "reading": "すし",
     "romaji": "sushi",
     "meaning": "sushi",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "すし",
+          "を",
+          "たべます"
+        ],
+        "reading": "すしをたべます",
+        "en": "I eat sushi."
+      },
+      {
+        "tiles": [
+          "わたし",
+          "は",
+          "すし",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "わたしはすしがすきです",
+        "en": "I like sushi."
+      }
+    ]
   },
   {
     "id": "v:かさ",
@@ -99,7 +307,29 @@
     "reading": "かさ",
     "romaji": "kasa",
     "meaning": "umbrella",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "あかい",
+          "かさ",
+          "です"
+        ],
+        "reading": "あかいかさです",
+        "en": "It's a red umbrella."
+      },
+      {
+        "tiles": [
+          "かさ",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "かさがありますか",
+        "en": "Do you have an umbrella?"
+      }
+    ]
   },
   {
     "id": "v:そこ",
@@ -110,6 +340,30 @@
     "meaning": "there",
     "altMeanings": [
       "that place"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "そこ",
+          "に",
+          "かばん",
+          "が",
+          "あります"
+        ],
+        "reading": "そこにかばんがあります",
+        "en": "There's a bag there."
+      },
+      {
+        "tiles": [
+          "そこ",
+          "は",
+          "トイレ",
+          "です"
+        ],
+        "reading": "そこはトイレです",
+        "en": "That's the toilet."
+      }
     ]
   },
   {
@@ -122,6 +376,30 @@
     "altMeanings": [
       "there",
       "that place over there"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "あそこ",
+          "に",
+          "バス",
+          "が",
+          "あります"
+        ],
+        "reading": "あそこにバスがあります",
+        "en": "There's a bus over there."
+      },
+      {
+        "tiles": [
+          "あそこ",
+          "は",
+          "としょかん",
+          "です"
+        ],
+        "reading": "あそこはとしょかんです",
+        "en": "That over there is the library."
+      }
     ]
   },
   {
@@ -137,6 +415,31 @@
       "favorite",
       "fond of",
       "to like"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "ねこ",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "ねこがすきです",
+        "en": "I like cats."
+      },
+      {
+        "tiles": [
+          "わたし",
+          "は",
+          "すし",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "わたしはすしがすきです",
+        "en": "I like sushi."
+      }
     ]
   },
   {
@@ -150,6 +453,35 @@
       "under",
       "down",
       "beneath"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "つくえ",
+          "の",
+          "した",
+          "に",
+          "ねこ",
+          "が",
+          "います"
+        ],
+        "reading": "つくえのしたにねこがいます",
+        "en": "There's a cat under the desk."
+      },
+      {
+        "tiles": [
+          "ベッド",
+          "の",
+          "した",
+          "に",
+          "かばん",
+          "が",
+          "あります"
+        ],
+        "reading": "ベッドのしたにかばんがあります",
+        "en": "There's a bag under the bed."
+      }
     ]
   },
   {
@@ -162,6 +494,28 @@
     "altMeanings": [
       "tall",
       "high"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "メロン",
+          "は",
+          "たかい",
+          "です"
+        ],
+        "reading": "メロンはたかいです",
+        "en": "Melons are expensive."
+      },
+      {
+        "tiles": [
+          "たかい",
+          "カメラ",
+          "です"
+        ],
+        "reading": "たかいカメラです",
+        "en": "It's an expensive camera."
+      }
     ]
   },
   {
@@ -173,6 +527,30 @@
     "meaning": "small",
     "altMeanings": [
       "little"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "ちいさい",
+          "いぬ",
+          "です"
+        ],
+        "reading": "ちいさいいぬです",
+        "en": "It's a small dog."
+      },
+      {
+        "tiles": [
+          "わたし",
+          "の",
+          "へや",
+          "は",
+          "ちいさい",
+          "です"
+        ],
+        "reading": "わたしのへやはちいさいです",
+        "en": "My room is small."
+      }
     ]
   },
   {
@@ -182,7 +560,34 @@
     "reading": "つくえ",
     "romaji": "tsukue",
     "meaning": "desk",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "つくえ",
+          "の",
+          "うえ",
+          "に",
+          "ほん",
+          "が",
+          "あります"
+        ],
+        "reading": "つくえのうえにほんがあります",
+        "en": "There's a book on the desk."
+      },
+      {
+        "tiles": [
+          "ここ",
+          "に",
+          "つくえ",
+          "が",
+          "あります"
+        ],
+        "reading": "ここにつくえがあります",
+        "en": "There's a desk here."
+      }
+    ]
   },
   {
     "id": "v:うち",
@@ -194,6 +599,31 @@
     "altMeanings": [
       "house",
       "my house"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "うち",
+          "に",
+          "ねこ",
+          "が",
+          "います"
+        ],
+        "reading": "うちにねこがいます",
+        "en": "There's a cat at home."
+      },
+      {
+        "tiles": [
+          "うち",
+          "で",
+          "ごはん",
+          "を",
+          "たべます"
+        ],
+        "reading": "うちでごはんをたべます",
+        "en": "I eat at home."
+      }
     ]
   },
   {
@@ -203,7 +633,30 @@
     "reading": "あした",
     "romaji": "ashita",
     "meaning": "tomorrow",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "あした",
+          "は",
+          "やすみ",
+          "です"
+        ],
+        "reading": "あしたはやすみです",
+        "en": "Tomorrow is a day off."
+      },
+      {
+        "tiles": [
+          "あした",
+          "がっこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "あしたがっこうにいきます",
+        "en": "I'll go to school tomorrow."
+      }
+    ]
   },
   {
     "id": "v:いぬ",
@@ -212,7 +665,29 @@
     "reading": "いぬ",
     "romaji": "inu",
     "meaning": "dog",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "nature",
+    "sentences": [
+      {
+        "tiles": [
+          "いぬ",
+          "が",
+          "います"
+        ],
+        "reading": "いぬがいます",
+        "en": "There's a dog."
+      },
+      {
+        "tiles": [
+          "げんき",
+          "な",
+          "いぬ",
+          "です"
+        ],
+        "reading": "げんきないぬです",
+        "en": "It's a lively dog."
+      }
+    ]
   },
   {
     "id": "v:ねこ",
@@ -221,7 +696,31 @@
     "reading": "ねこ",
     "romaji": "neko",
     "meaning": "cat",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "nature",
+    "sentences": [
+      {
+        "tiles": [
+          "うち",
+          "に",
+          "ねこ",
+          "が",
+          "います"
+        ],
+        "reading": "うちにねこがいます",
+        "en": "There's a cat at home."
+      },
+      {
+        "tiles": [
+          "ねこ",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "ねこがすきです",
+        "en": "I like cats."
+      }
+    ]
   },
   {
     "id": "v:なに",
@@ -230,7 +729,31 @@
     "reading": "なに",
     "romaji": "nani",
     "meaning": "what",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "questions",
+    "sentences": [
+      {
+        "tiles": [
+          "それ",
+          "は",
+          "なに",
+          "です",
+          "か"
+        ],
+        "reading": "それはなにですか",
+        "en": "What is that?"
+      },
+      {
+        "tiles": [
+          "なに",
+          "を",
+          "たべます",
+          "か"
+        ],
+        "reading": "なにをたべますか",
+        "en": "What will you eat?"
+      }
+    ]
   },
   {
     "id": "v:あなた",
@@ -239,7 +762,34 @@
     "reading": "あなた",
     "romaji": "anata",
     "meaning": "you",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "あなた",
+          "は",
+          "だれ",
+          "です",
+          "か"
+        ],
+        "reading": "あなたはだれですか",
+        "en": "Who are you?"
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "あなた",
+          "の",
+          "かばん",
+          "です",
+          "か"
+        ],
+        "reading": "これはあなたのかばんですか",
+        "en": "Is this your bag?"
+      }
+    ]
   },
   {
     "id": "v:なか",
@@ -251,6 +801,35 @@
     "altMeanings": [
       "in",
       "middle"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "かばん",
+          "の",
+          "なか",
+          "に",
+          "ペン",
+          "が",
+          "あります"
+        ],
+        "reading": "かばんのなかにペンがあります",
+        "en": "There's a pen in the bag."
+      },
+      {
+        "tiles": [
+          "へや",
+          "の",
+          "なか",
+          "に",
+          "いぬ",
+          "が",
+          "います"
+        ],
+        "reading": "へやのなかにいぬがいます",
+        "en": "There's a dog in the room."
+      }
     ]
   },
   {
@@ -263,6 +842,30 @@
     "altMeanings": [
       "nose",
       "flowers"
+    ],
+    "category": "nature",
+    "sentences": [
+      {
+        "tiles": [
+          "はな",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "はながすきです",
+        "en": "I like flowers."
+      },
+      {
+        "tiles": [
+          "こうえん",
+          "に",
+          "はな",
+          "が",
+          "あります"
+        ],
+        "reading": "こうえんにはながあります",
+        "en": "There are flowers in the park."
+      }
     ]
   },
   {
@@ -275,6 +878,20 @@
     "altMeanings": [
       "people",
       "man"
+    ],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "えき",
+          "に",
+          "ひと",
+          "が",
+          "います"
+        ],
+        "reading": "えきにひとがいます",
+        "en": "There are people at the station."
+      }
     ]
   },
   {
@@ -286,6 +903,31 @@
     "meaning": "shop",
     "altMeanings": [
       "store"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "みせ",
+          "で",
+          "やさい",
+          "を",
+          "かいます"
+        ],
+        "reading": "みせでやさいをかいます",
+        "en": "I buy vegetables at the shop."
+      },
+      {
+        "tiles": [
+          "みせ",
+          "に",
+          "パン",
+          "が",
+          "あります"
+        ],
+        "reading": "みせにパンがあります",
+        "en": "The shop has bread."
+      }
     ]
   },
   {
@@ -295,7 +937,32 @@
     "reading": "いま",
     "romaji": "ima",
     "meaning": "now",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "いま",
+          "テレビ",
+          "を",
+          "みます"
+        ],
+        "reading": "いまテレビをみます",
+        "en": "I'll watch TV now."
+      },
+      {
+        "tiles": [
+          "せんせい",
+          "は",
+          "いま",
+          "としょかん",
+          "に",
+          "います"
+        ],
+        "reading": "せんせいはいまとしょかんにいます",
+        "en": "The teacher is in the library now."
+      }
+    ]
   },
   {
     "id": "v:やすみ",
@@ -309,6 +976,30 @@
       "rest",
       "break",
       "vacation"
+    ],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "あした",
+          "は",
+          "やすみ",
+          "です"
+        ],
+        "reading": "あしたはやすみです",
+        "en": "Tomorrow is a day off."
+      },
+      {
+        "tiles": [
+          "きょう",
+          "は",
+          "やすみ",
+          "です",
+          "か"
+        ],
+        "reading": "きょうはやすみですか",
+        "en": "Is today a day off?"
+      }
     ]
   },
   {
@@ -318,7 +1009,30 @@
     "reading": "さむい",
     "romaji": "samui",
     "meaning": "cold",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "きょう",
+          "は",
+          "さむい",
+          "です"
+        ],
+        "reading": "きょうはさむいです",
+        "en": "It's cold today."
+      },
+      {
+        "tiles": [
+          "カナダ",
+          "は",
+          "さむい",
+          "です"
+        ],
+        "reading": "カナダはさむいです",
+        "en": "Canada is cold."
+      }
+    ]
   },
   {
     "id": "v:おいしい",
@@ -331,6 +1045,28 @@
       "tasty",
       "yummy",
       "good"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "すし",
+          "は",
+          "おいしい",
+          "です"
+        ],
+        "reading": "すしはおいしいです",
+        "en": "Sushi is delicious."
+      },
+      {
+        "tiles": [
+          "おいしい",
+          "ケーキ",
+          "です"
+        ],
+        "reading": "おいしいケーキです",
+        "en": "It's a delicious cake."
+      }
     ]
   },
   {
@@ -340,7 +1076,31 @@
     "reading": "やま",
     "romaji": "yama",
     "meaning": "mountain",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "nature",
+    "sentences": [
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "やま",
+          "です"
+        ],
+        "reading": "あれはやまです",
+        "en": "That over there is a mountain."
+      },
+      {
+        "tiles": [
+          "にちようび",
+          "に",
+          "やま",
+          "に",
+          "いきます"
+        ],
+        "reading": "にちようびにやまにいきます",
+        "en": "I go to the mountains on Sunday."
+      }
+    ]
   },
   {
     "id": "v:やさい",
@@ -352,6 +1112,30 @@
     "altMeanings": [
       "vegetable",
       "veggies"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "みせ",
+          "で",
+          "やさい",
+          "を",
+          "かいます"
+        ],
+        "reading": "みせでやさいをかいます",
+        "en": "I buy vegetables at the shop."
+      },
+      {
+        "tiles": [
+          "やさい",
+          "は",
+          "おいしい",
+          "です"
+        ],
+        "reading": "やさいはおいしいです",
+        "en": "Vegetables are delicious."
+      }
     ]
   },
   {
@@ -361,7 +1145,33 @@
     "reading": "へや",
     "romaji": "heya",
     "meaning": "room",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "わたし",
+          "の",
+          "へや",
+          "は",
+          "ちいさい",
+          "です"
+        ],
+        "reading": "わたしのへやはちいさいです",
+        "en": "My room is small."
+      },
+      {
+        "tiles": [
+          "へや",
+          "に",
+          "テレビ",
+          "が",
+          "あります"
+        ],
+        "reading": "へやにテレビがあります",
+        "en": "There's a TV in the room."
+      }
+    ]
   },
   {
     "id": "v:さくら",
@@ -374,6 +1184,29 @@
       "cherry blossoms",
       "sakura",
       "cherry tree"
+    ],
+    "category": "nature",
+    "sentences": [
+      {
+        "tiles": [
+          "さくら",
+          "を",
+          "みます"
+        ],
+        "reading": "さくらをみます",
+        "en": "I look at the cherry blossoms."
+      },
+      {
+        "tiles": [
+          "こうえん",
+          "に",
+          "さくら",
+          "が",
+          "あります"
+        ],
+        "reading": "こうえんにさくらがあります",
+        "en": "There are cherry trees in the park."
+      }
     ]
   },
   {
@@ -383,7 +1216,28 @@
     "reading": "くるま",
     "romaji": "kuruma",
     "meaning": "car",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "transport",
+    "sentences": [
+      {
+        "tiles": [
+          "くるま",
+          "で",
+          "いきます"
+        ],
+        "reading": "くるまでいきます",
+        "en": "I go by car."
+      },
+      {
+        "tiles": [
+          "あたらしい",
+          "くるま",
+          "です"
+        ],
+        "reading": "あたらしいくるまです",
+        "en": "It's a new car."
+      }
+    ]
   },
   {
     "id": "v:これ",
@@ -394,6 +1248,32 @@
     "meaning": "this",
     "altMeanings": [
       "this one"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "なに",
+          "です",
+          "か"
+        ],
+        "reading": "これはなにですか",
+        "en": "What is this?"
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "わたし",
+          "の",
+          "ペン",
+          "です"
+        ],
+        "reading": "これはわたしのペンです",
+        "en": "This is my pen."
+      }
     ]
   },
   {
@@ -405,6 +1285,31 @@
     "meaning": "that",
     "altMeanings": [
       "that one"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "それ",
+          "は",
+          "せんせい",
+          "の",
+          "かさ",
+          "です"
+        ],
+        "reading": "それはせんせいのかさです",
+        "en": "That is the teacher's umbrella."
+      },
+      {
+        "tiles": [
+          "それ",
+          "も",
+          "おいしい",
+          "です"
+        ],
+        "reading": "それもおいしいです",
+        "en": "That is delicious too."
+      }
     ]
   },
   {
@@ -417,6 +1322,32 @@
     "altMeanings": [
       "that",
       "that one over there"
+    ],
+    "category": "pointing",
+    "sentences": [
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "やま",
+          "です"
+        ],
+        "reading": "あれはやまです",
+        "en": "That over there is a mountain."
+      },
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "だれ",
+          "の",
+          "くるま",
+          "です",
+          "か"
+        ],
+        "reading": "あれはだれのくるまですか",
+        "en": "Whose car is that over there?"
+      }
     ]
   },
   {
@@ -426,7 +1357,29 @@
     "reading": "あたらしい",
     "romaji": "atarashii",
     "meaning": "new",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "あたらしい",
+          "くるま",
+          "です"
+        ],
+        "reading": "あたらしいくるまです",
+        "en": "It's a new car."
+      },
+      {
+        "tiles": [
+          "あたらしい",
+          "ほん",
+          "を",
+          "かいます"
+        ],
+        "reading": "あたらしいほんをかいます",
+        "en": "I buy a new book."
+      }
+    ]
   },
   {
     "id": "v:わたし",
@@ -437,6 +1390,30 @@
     "meaning": "I",
     "altMeanings": [
       "me"
+    ],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "わたし",
+          "は",
+          "せんせい",
+          "です"
+        ],
+        "reading": "わたしはせんせいです",
+        "en": "I am a teacher."
+      },
+      {
+        "tiles": [
+          "わたし",
+          "も",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "わたしもコーヒーをのみます",
+        "en": "I drink coffee too."
+      }
     ]
   },
   {
@@ -446,7 +1423,31 @@
     "reading": "ほん",
     "romaji": "hon",
     "meaning": "book",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "ほん",
+          "を",
+          "よみます"
+        ],
+        "reading": "ほんをよみます",
+        "en": "I read a book."
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "わたし",
+          "の",
+          "ほん",
+          "です"
+        ],
+        "reading": "これはわたしのほんです",
+        "en": "This is my book."
+      }
+    ]
   },
   {
     "id": "v:にほん",
@@ -455,7 +1456,31 @@
     "reading": "にほん",
     "romaji": "nihon",
     "meaning": "Japan",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "にほん",
+          "へ",
+          "いきます"
+        ],
+        "reading": "にほんへいきます",
+        "en": "I'm going to Japan."
+      },
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "にほん",
+          "の",
+          "くるま",
+          "です"
+        ],
+        "reading": "あれはにほんのくるまです",
+        "en": "That is a Japanese car."
+      }
+    ]
   },
   {
     "id": "v:みかん",
@@ -468,6 +1493,28 @@
       "mandarin",
       "orange",
       "tangerine"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "みかん",
+          "を",
+          "たべます"
+        ],
+        "reading": "みかんをたべます",
+        "en": "I eat a mandarin orange."
+      },
+      {
+        "tiles": [
+          "みかん",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "みかんがすきです",
+        "en": "I like mandarin oranges."
+      }
     ]
   },
   {
@@ -477,7 +1524,32 @@
     "reading": "こうえん",
     "romaji": "kouen",
     "meaning": "park",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "こうえん",
+          "に",
+          "さくら",
+          "が",
+          "あります"
+        ],
+        "reading": "こうえんにさくらがあります",
+        "en": "There are cherry trees in the park."
+      },
+      {
+        "tiles": [
+          "こうえん",
+          "で",
+          "テニス",
+          "を",
+          "します"
+        ],
+        "reading": "こうえんでテニスをします",
+        "en": "I play tennis in the park."
+      }
+    ]
   },
   {
     "id": "v:まいにち",
@@ -489,6 +1561,29 @@
     "altMeanings": [
       "everyday",
       "daily"
+    ],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "まいにち",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "まいにちコーヒーをのみます",
+        "en": "I drink coffee every day."
+      },
+      {
+        "tiles": [
+          "まいにち",
+          "がっこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "まいにちがっこうにいきます",
+        "en": "I go to school every day."
+      }
     ]
   },
   {
@@ -498,7 +1593,33 @@
     "reading": "せんせい",
     "romaji": "sensei",
     "meaning": "teacher",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "せんせい",
+          "は",
+          "ここ",
+          "に",
+          "います"
+        ],
+        "reading": "せんせいはここにいます",
+        "en": "The teacher is here."
+      },
+      {
+        "tiles": [
+          "それ",
+          "は",
+          "せんせい",
+          "の",
+          "ほん",
+          "です"
+        ],
+        "reading": "それはせんせいのほんです",
+        "en": "That is the teacher's book."
+      }
+    ]
   },
   {
     "id": "v:おかあさん",
@@ -510,6 +1631,32 @@
     "altMeanings": [
       "mom",
       "mum"
+    ],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "おかあさん",
+          "は",
+          "いま",
+          "うち",
+          "に",
+          "います"
+        ],
+        "reading": "おかあさんはいまうちにいます",
+        "en": "My mother is at home now."
+      },
+      {
+        "tiles": [
+          "おかあさん",
+          "と",
+          "スーパー",
+          "に",
+          "いきます"
+        ],
+        "reading": "おかあさんとスーパーにいきます",
+        "en": "I go to the supermarket with my mother."
+      }
     ]
   },
   {
@@ -521,6 +1668,32 @@
     "meaning": "father",
     "altMeanings": [
       "dad"
+    ],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "おとうさん",
+          "は",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "おとうさんはコーヒーをのみます",
+        "en": "My father drinks coffee."
+      },
+      {
+        "tiles": [
+          "おとうさん",
+          "の",
+          "くるま",
+          "は",
+          "あたらしい",
+          "です"
+        ],
+        "reading": "おとうさんのくるまはあたらしいです",
+        "en": "My father's car is new."
+      }
     ]
   },
   {
@@ -535,6 +1708,29 @@
       "to exist",
       "is",
       "be"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "いぬ",
+          "が",
+          "います"
+        ],
+        "reading": "いぬがいます",
+        "en": "There's a dog."
+      },
+      {
+        "tiles": [
+          "せんせい",
+          "は",
+          "ここ",
+          "に",
+          "います"
+        ],
+        "reading": "せんせいはここにいます",
+        "en": "The teacher is here."
+      }
     ]
   },
   {
@@ -550,6 +1746,31 @@
       "have",
       "to exist",
       "be"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "かさ",
+          "が",
+          "あります"
+        ],
+        "reading": "かさがあります",
+        "en": "There's an umbrella."
+      },
+      {
+        "tiles": [
+          "つくえ",
+          "の",
+          "うえ",
+          "に",
+          "ほん",
+          "が",
+          "あります"
+        ],
+        "reading": "つくえのうえにほんがあります",
+        "en": "There's a book on the desk."
+      }
     ]
   },
   {
@@ -564,6 +1785,27 @@
       "to look",
       "see",
       "watch"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "テレビ",
+          "を",
+          "みます"
+        ],
+        "reading": "テレビをみます",
+        "en": "I watch TV."
+      },
+      {
+        "tiles": [
+          "しゃしん",
+          "を",
+          "みます"
+        ],
+        "reading": "しゃしんをみます",
+        "en": "I look at photos."
+      }
     ]
   },
   {
@@ -578,6 +1820,29 @@
       "to ask",
       "listen",
       "hear"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "ラジオ",
+          "を",
+          "ききます"
+        ],
+        "reading": "ラジオをききます",
+        "en": "I listen to the radio."
+      },
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "ラジオ",
+          "を",
+          "ききます"
+        ],
+        "reading": "あさはラジオをききます",
+        "en": "I listen to the radio in the morning."
+      }
     ]
   },
   {
@@ -589,6 +1854,28 @@
     "meaning": "to go",
     "altMeanings": [
       "go"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "がっこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "がっこうにいきます",
+        "en": "I go to school."
+      },
+      {
+        "tiles": [
+          "あした",
+          "えき",
+          "に",
+          "いきます"
+        ],
+        "reading": "あしたえきにいきます",
+        "en": "I'll go to the station tomorrow."
+      }
     ]
   },
   {
@@ -600,6 +1887,29 @@
     "meaning": "to come",
     "altMeanings": [
       "come"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "ともだち",
+          "が",
+          "きます"
+        ],
+        "reading": "ともだちがきます",
+        "en": "A friend is coming."
+      },
+      {
+        "tiles": [
+          "きんようび",
+          "に",
+          "せんせい",
+          "が",
+          "きます"
+        ],
+        "reading": "きんようびにせんせいがきます",
+        "en": "The teacher is coming on Friday."
+      }
     ]
   },
   {
@@ -611,6 +1921,28 @@
     "meaning": "to drink",
     "altMeanings": [
       "drink"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "みず",
+          "を",
+          "のみます"
+        ],
+        "reading": "みずをのみます",
+        "en": "I drink water."
+      },
+      {
+        "tiles": [
+          "まいにち",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "まいにちコーヒーをのみます",
+        "en": "I drink coffee every day."
+      }
     ]
   },
   {
@@ -622,6 +1954,29 @@
     "meaning": "to buy",
     "altMeanings": [
       "buy"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "やさい",
+          "を",
+          "かいます"
+        ],
+        "reading": "やさいをかいます",
+        "en": "I buy vegetables."
+      },
+      {
+        "tiles": [
+          "スーパー",
+          "で",
+          "パン",
+          "を",
+          "かいます"
+        ],
+        "reading": "スーパーでパンをかいます",
+        "en": "I buy bread at the supermarket."
+      }
     ]
   },
   {
@@ -633,6 +1988,27 @@
     "meaning": "to do",
     "altMeanings": [
       "do"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "テニス",
+          "を",
+          "します"
+        ],
+        "reading": "テニスをします",
+        "en": "I play tennis."
+      },
+      {
+        "tiles": [
+          "しゅくだい",
+          "を",
+          "します"
+        ],
+        "reading": "しゅくだいをします",
+        "en": "I do my homework."
+      }
     ]
   },
   {
@@ -644,6 +2020,29 @@
     "meaning": "to read",
     "altMeanings": [
       "read"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "ほん",
+          "を",
+          "よみます"
+        ],
+        "reading": "ほんをよみます",
+        "en": "I read a book."
+      },
+      {
+        "tiles": [
+          "としょかん",
+          "で",
+          "ざっし",
+          "を",
+          "よみます"
+        ],
+        "reading": "としょかんでざっしをよみます",
+        "en": "I read magazines at the library."
+      }
     ]
   },
   {
@@ -658,6 +2057,29 @@
       "to go back",
       "return",
       "go home"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "うち",
+          "へ",
+          "かえります"
+        ],
+        "reading": "うちへかえります",
+        "en": "I go home."
+      },
+      {
+        "tiles": [
+          "タクシー",
+          "で",
+          "ホテル",
+          "に",
+          "かえります"
+        ],
+        "reading": "タクシーでホテルにかえります",
+        "en": "I go back to the hotel by taxi."
+      }
     ]
   },
   {
@@ -670,6 +2092,19 @@
     "altMeanings": [
       "understand",
       "to know"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "これ",
+          "が",
+          "わかります",
+          "か"
+        ],
+        "reading": "これがわかりますか",
+        "en": "Do you understand this?"
+      }
     ]
   },
   {
@@ -681,6 +2116,27 @@
     "meaning": "to eat",
     "altMeanings": [
       "eat"
+    ],
+    "category": "verbs",
+    "sentences": [
+      {
+        "tiles": [
+          "ごはん",
+          "を",
+          "たべます"
+        ],
+        "reading": "ごはんをたべます",
+        "en": "I eat a meal."
+      },
+      {
+        "tiles": [
+          "すし",
+          "を",
+          "たべます"
+        ],
+        "reading": "すしをたべます",
+        "en": "I eat sushi."
+      }
     ]
   },
   {
@@ -694,6 +2150,29 @@
       "rice",
       "food",
       "cooked rice"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ごはん",
+          "を",
+          "たべます"
+        ],
+        "reading": "ごはんをたべます",
+        "en": "I eat a meal."
+      },
+      {
+        "tiles": [
+          "うち",
+          "で",
+          "ごはん",
+          "を",
+          "たべます"
+        ],
+        "reading": "うちでごはんをたべます",
+        "en": "I eat at home."
+      }
     ]
   },
   {
@@ -703,7 +2182,33 @@
     "reading": "だれ",
     "romaji": "dare",
     "meaning": "who",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "questions",
+    "sentences": [
+      {
+        "tiles": [
+          "だれ",
+          "が",
+          "きます",
+          "か"
+        ],
+        "reading": "だれがきますか",
+        "en": "Who is coming?"
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "だれ",
+          "の",
+          "ほん",
+          "です",
+          "か"
+        ],
+        "reading": "これはだれのほんですか",
+        "en": "Whose book is this?"
+      }
+    ]
   },
   {
     "id": "v:どこ",
@@ -712,7 +2217,32 @@
     "reading": "どこ",
     "romaji": "doko",
     "meaning": "where",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "questions",
+    "sentences": [
+      {
+        "tiles": [
+          "えき",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "えきはどこですか",
+        "en": "Where is the station?"
+      },
+      {
+        "tiles": [
+          "トイレ",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "トイレはどこですか",
+        "en": "Where is the toilet?"
+      }
+    ]
   },
   {
     "id": "v:げんき",
@@ -726,6 +2256,29 @@
       "energetic",
       "fine",
       "lively"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "げんき",
+          "な",
+          "いぬ",
+          "です"
+        ],
+        "reading": "げんきないぬです",
+        "en": "It's a lively dog."
+      },
+      {
+        "tiles": [
+          "おかあさん",
+          "は",
+          "げんき",
+          "です"
+        ],
+        "reading": "おかあさんはげんきです",
+        "en": "My mother is well."
+      }
     ]
   },
   {
@@ -737,6 +2290,29 @@
     "meaning": "quiet",
     "altMeanings": [
       "calm"
+    ],
+    "category": "describing",
+    "sentences": [
+      {
+        "tiles": [
+          "としょかん",
+          "は",
+          "しずか",
+          "です"
+        ],
+        "reading": "としょかんはしずかです",
+        "en": "The library is quiet."
+      },
+      {
+        "tiles": [
+          "しずか",
+          "な",
+          "へや",
+          "です"
+        ],
+        "reading": "しずかなへやです",
+        "en": "It's a quiet room."
+      }
     ]
   },
   {
@@ -746,7 +2322,29 @@
     "reading": "みず",
     "romaji": "mizu",
     "meaning": "water",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "みず",
+          "を",
+          "のみます"
+        ],
+        "reading": "みずをのみます",
+        "en": "I drink water."
+      },
+      {
+        "tiles": [
+          "みず",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "みずがありますか",
+        "en": "Is there any water?"
+      }
+    ]
   },
   {
     "id": "v:ともだち",
@@ -757,6 +2355,31 @@
     "meaning": "friend",
     "altMeanings": [
       "friends"
+    ],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "ともだち",
+          "と",
+          "テニス",
+          "を",
+          "します"
+        ],
+        "reading": "ともだちとテニスをします",
+        "en": "I play tennis with a friend."
+      },
+      {
+        "tiles": [
+          "ともだち",
+          "が",
+          "うち",
+          "に",
+          "きます"
+        ],
+        "reading": "ともだちがうちにきます",
+        "en": "A friend is coming to my house."
+      }
     ]
   },
   {
@@ -766,7 +2389,35 @@
     "reading": "かばん",
     "romaji": "kaban",
     "meaning": "bag",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "かばん",
+          "の",
+          "なか",
+          "に",
+          "ペン",
+          "が",
+          "あります"
+        ],
+        "reading": "かばんのなかにペンがあります",
+        "en": "There's a pen in the bag."
+      },
+      {
+        "tiles": [
+          "それ",
+          "は",
+          "わたし",
+          "の",
+          "かばん",
+          "です"
+        ],
+        "reading": "それはわたしのかばんです",
+        "en": "That is my bag."
+      }
+    ]
   },
   {
     "id": "v:かぞく",
@@ -775,7 +2426,34 @@
     "reading": "かぞく",
     "romaji": "kazoku",
     "meaning": "family",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "people",
+    "sentences": [
+      {
+        "tiles": [
+          "かぞく",
+          "と",
+          "りょこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "かぞくとりょこうにいきます",
+        "en": "I'm going on a trip with my family."
+      },
+      {
+        "tiles": [
+          "わたし",
+          "の",
+          "かぞく",
+          "は",
+          "にほん",
+          "に",
+          "います"
+        ],
+        "reading": "わたしのかぞくはにほんにいます",
+        "en": "My family is in Japan."
+      }
+    ]
   },
   {
     "id": "v:たまご",
@@ -786,6 +2464,29 @@
     "meaning": "egg",
     "altMeanings": [
       "eggs"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "たまご",
+          "を",
+          "かいます"
+        ],
+        "reading": "たまごをかいます",
+        "en": "I buy eggs."
+      },
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "たまご",
+          "を",
+          "たべます"
+        ],
+        "reading": "あさはたまごをたべます",
+        "en": "I eat eggs in the morning."
+      }
     ]
   },
   {
@@ -797,6 +2498,31 @@
     "meaning": "telephone",
     "altMeanings": [
       "phone"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "でんわ",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "でんわはどこですか",
+        "en": "Where is the phone?"
+      },
+      {
+        "tiles": [
+          "へや",
+          "に",
+          "でんわ",
+          "が",
+          "あります"
+        ],
+        "reading": "へやにでんわがあります",
+        "en": "There's a phone in the room."
+      }
     ]
   },
   {
@@ -806,7 +2532,33 @@
     "reading": "えんぴつ",
     "romaji": "enpitsu",
     "meaning": "pencil",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "えんぴつ",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "えんぴつがありますか",
+        "en": "Do you have a pencil?"
+      },
+      {
+        "tiles": [
+          "かばん",
+          "の",
+          "なか",
+          "に",
+          "えんぴつ",
+          "が",
+          "あります"
+        ],
+        "reading": "かばんのなかにえんぴつがあります",
+        "en": "There's a pencil in the bag."
+      }
+    ]
   },
   {
     "id": "v:きんようび",
@@ -815,7 +2567,32 @@
     "reading": "きんようび",
     "romaji": "kin'youbi",
     "meaning": "Friday",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "きんようび",
+          "に",
+          "テスト",
+          "が",
+          "あります"
+        ],
+        "reading": "きんようびにテストがあります",
+        "en": "There's a test on Friday."
+      },
+      {
+        "tiles": [
+          "きんようび",
+          "に",
+          "ともだち",
+          "が",
+          "きます"
+        ],
+        "reading": "きんようびにともだちがきます",
+        "en": "A friend is coming on Friday."
+      }
+    ]
   },
   {
     "id": "v:にちようび",
@@ -824,7 +2601,31 @@
     "reading": "にちようび",
     "romaji": "nichiyoubi",
     "meaning": "Sunday",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "にちようび",
+          "に",
+          "こうえん",
+          "に",
+          "いきます"
+        ],
+        "reading": "にちようびにこうえんにいきます",
+        "en": "I go to the park on Sunday."
+      },
+      {
+        "tiles": [
+          "にちようび",
+          "は",
+          "やすみ",
+          "です"
+        ],
+        "reading": "にちようびはやすみです",
+        "en": "Sunday is a day off."
+      }
+    ]
   },
   {
     "id": "v:がっこう",
@@ -833,7 +2634,30 @@
     "reading": "がっこう",
     "romaji": "gakkou",
     "meaning": "school",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "がっこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "がっこうにいきます",
+        "en": "I go to school."
+      },
+      {
+        "tiles": [
+          "がっこう",
+          "で",
+          "ごはん",
+          "を",
+          "たべます"
+        ],
+        "reading": "がっこうでごはんをたべます",
+        "en": "I eat a meal at school."
+      }
+    ]
   },
   {
     "id": "v:しゃしん",
@@ -845,6 +2669,30 @@
     "altMeanings": [
       "photograph",
       "picture"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "しゃしん",
+          "を",
+          "みます"
+        ],
+        "reading": "しゃしんをみます",
+        "en": "I look at photos."
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "かぞく",
+          "の",
+          "しゃしん",
+          "です"
+        ],
+        "reading": "これはかぞくのしゃしんです",
+        "en": "This is a photo of my family."
+      }
     ]
   },
   {
@@ -856,6 +2704,28 @@
     "meaning": "stamp",
     "altMeanings": [
       "postage stamp"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "きって",
+          "を",
+          "かいます"
+        ],
+        "reading": "きってをかいます",
+        "en": "I buy stamps."
+      },
+      {
+        "tiles": [
+          "きって",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "きってがありますか",
+        "en": "Do you have any stamps?"
+      }
     ]
   },
   {
@@ -865,7 +2735,29 @@
     "reading": "ぎゅうにゅう",
     "romaji": "gyuunyuu",
     "meaning": "milk",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ぎゅうにゅう",
+          "を",
+          "のみます"
+        ],
+        "reading": "ぎゅうにゅうをのみます",
+        "en": "I drink milk."
+      },
+      {
+        "tiles": [
+          "まいにち",
+          "ぎゅうにゅう",
+          "を",
+          "のみます"
+        ],
+        "reading": "まいにちぎゅうにゅうをのみます",
+        "en": "I drink milk every day."
+      }
+    ]
   },
   {
     "id": "v:きょう",
@@ -874,7 +2766,31 @@
     "reading": "きょう",
     "romaji": "kyou",
     "meaning": "today",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "time",
+    "sentences": [
+      {
+        "tiles": [
+          "きょう",
+          "は",
+          "さむい",
+          "です"
+        ],
+        "reading": "きょうはさむいです",
+        "en": "It's cold today."
+      },
+      {
+        "tiles": [
+          "きょう",
+          "は",
+          "しゅくだい",
+          "が",
+          "あります"
+        ],
+        "reading": "きょうはしゅくだいがあります",
+        "en": "I have homework today."
+      }
+    ]
   },
   {
     "id": "v:おちゃ",
@@ -885,6 +2801,30 @@
     "meaning": "tea",
     "altMeanings": [
       "green tea"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "おちゃ",
+          "を",
+          "のみます"
+        ],
+        "reading": "おちゃをのみます",
+        "en": "I drink tea."
+      },
+      {
+        "tiles": [
+          "にほん",
+          "の",
+          "おちゃ",
+          "は",
+          "おいしい",
+          "です"
+        ],
+        "reading": "にほんのおちゃはおいしいです",
+        "en": "Japanese tea is delicious."
+      }
     ]
   },
   {
@@ -894,7 +2834,30 @@
     "reading": "しゅくだい",
     "romaji": "shukudai",
     "meaning": "homework",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "しゅくだい",
+          "を",
+          "します"
+        ],
+        "reading": "しゅくだいをします",
+        "en": "I do my homework."
+      },
+      {
+        "tiles": [
+          "きょう",
+          "は",
+          "しゅくだい",
+          "が",
+          "あります"
+        ],
+        "reading": "きょうはしゅくだいがあります",
+        "en": "I have homework today."
+      }
+    ]
   },
   {
     "id": "v:りょこう",
@@ -906,6 +2869,31 @@
     "altMeanings": [
       "travel",
       "journey"
+    ],
+    "category": "transport",
+    "sentences": [
+      {
+        "tiles": [
+          "にほん",
+          "へ",
+          "りょこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "にほんへりょこうにいきます",
+        "en": "I'm going on a trip to Japan."
+      },
+      {
+        "tiles": [
+          "かぞく",
+          "と",
+          "りょこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "かぞくとりょこうにいきます",
+        "en": "I'm going on a trip with my family."
+      }
     ]
   },
   {
@@ -915,7 +2903,32 @@
     "reading": "でんしゃ",
     "romaji": "densha",
     "meaning": "train",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "transport",
+    "sentences": [
+      {
+        "tiles": [
+          "でんしゃ",
+          "で",
+          "がっこう",
+          "に",
+          "いきます"
+        ],
+        "reading": "でんしゃでがっこうにいきます",
+        "en": "I go to school by train."
+      },
+      {
+        "tiles": [
+          "でんしゃ",
+          "で",
+          "ほん",
+          "を",
+          "よみます"
+        ],
+        "reading": "でんしゃでほんをよみます",
+        "en": "I read books on the train."
+      }
+    ]
   },
   {
     "id": "v:びょういん",
@@ -924,7 +2937,32 @@
     "reading": "びょういん",
     "romaji": "byouin",
     "meaning": "hospital",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "びょういん",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "びょういんはどこですか",
+        "en": "Where is the hospital?"
+      },
+      {
+        "tiles": [
+          "おとうさん",
+          "は",
+          "びょういん",
+          "に",
+          "います"
+        ],
+        "reading": "おとうさんはびょういんにいます",
+        "en": "My father is at the hospital."
+      }
+    ]
   },
   {
     "id": "v:としょかん",
@@ -933,7 +2971,31 @@
     "reading": "としょかん",
     "romaji": "toshokan",
     "meaning": "library",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "としょかん",
+          "で",
+          "ほん",
+          "を",
+          "よみます"
+        ],
+        "reading": "としょかんでほんをよみます",
+        "en": "I read books at the library."
+      },
+      {
+        "tiles": [
+          "としょかん",
+          "は",
+          "しずか",
+          "です"
+        ],
+        "reading": "としょかんはしずかです",
+        "en": "The library is quiet."
+      }
+    ]
   },
   {
     "id": "v:ざっし",
@@ -942,7 +3004,30 @@
     "reading": "ざっし",
     "romaji": "zasshi",
     "meaning": "magazine",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "ざっし",
+          "を",
+          "よみます"
+        ],
+        "reading": "ざっしをよみます",
+        "en": "I read a magazine."
+      },
+      {
+        "tiles": [
+          "としょかん",
+          "で",
+          "ざっし",
+          "を",
+          "よみます"
+        ],
+        "reading": "としょかんでざっしをよみます",
+        "en": "I read magazines at the library."
+      }
+    ]
   },
   {
     "id": "v:じしょ",
@@ -951,7 +3036,31 @@
     "reading": "じしょ",
     "romaji": "jisho",
     "meaning": "dictionary",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "じしょ",
+          "を",
+          "かいます"
+        ],
+        "reading": "じしょをかいます",
+        "en": "I buy a dictionary."
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "せんせい",
+          "の",
+          "じしょ",
+          "です"
+        ],
+        "reading": "これはせんせいのじしょです",
+        "en": "This is the teacher's dictionary."
+      }
+    ]
   },
   {
     "id": "v:トマト",
@@ -960,7 +3069,29 @@
     "reading": "トマト",
     "romaji": "tomato",
     "meaning": "tomato",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "あかい",
+          "トマト",
+          "です"
+        ],
+        "reading": "あかいトマトです",
+        "en": "It's a red tomato."
+      },
+      {
+        "tiles": [
+          "トマト",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "トマトがすきです",
+        "en": "I like tomatoes."
+      }
+    ]
   },
   {
     "id": "v:アイス",
@@ -971,6 +3102,28 @@
     "meaning": "ice cream",
     "altMeanings": [
       "ice"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "アイス",
+          "を",
+          "たべます"
+        ],
+        "reading": "アイスをたべます",
+        "en": "I eat ice cream."
+      },
+      {
+        "tiles": [
+          "アイス",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "アイスがすきです",
+        "en": "I like ice cream."
+      }
     ]
   },
   {
@@ -980,7 +3133,28 @@
     "reading": "カメラ",
     "romaji": "kamera",
     "meaning": "camera",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "あたらしい",
+          "カメラ",
+          "です"
+        ],
+        "reading": "あたらしいカメラです",
+        "en": "It's a new camera."
+      },
+      {
+        "tiles": [
+          "カメラ",
+          "を",
+          "かいます"
+        ],
+        "reading": "カメラをかいます",
+        "en": "I buy a camera."
+      }
+    ]
   },
   {
     "id": "v:ホテル",
@@ -989,7 +3163,32 @@
     "reading": "ホテル",
     "romaji": "hoteru",
     "meaning": "hotel",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "タクシー",
+          "で",
+          "ホテル",
+          "に",
+          "かえります"
+        ],
+        "reading": "タクシーでホテルにかえります",
+        "en": "I go back to the hotel by taxi."
+      },
+      {
+        "tiles": [
+          "あれ",
+          "は",
+          "あたらしい",
+          "ホテル",
+          "です"
+        ],
+        "reading": "あれはあたらしいホテルです",
+        "en": "That over there is a new hotel."
+      }
+    ]
   },
   {
     "id": "v:メロン",
@@ -998,7 +3197,29 @@
     "reading": "メロン",
     "romaji": "meron",
     "meaning": "melon",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "メロン",
+          "は",
+          "たかい",
+          "です"
+        ],
+        "reading": "メロンはたかいです",
+        "en": "Melons are expensive."
+      },
+      {
+        "tiles": [
+          "メロン",
+          "を",
+          "かいます"
+        ],
+        "reading": "メロンをかいます",
+        "en": "I buy a melon."
+      }
+    ]
   },
   {
     "id": "v:レモン",
@@ -1007,7 +3228,30 @@
     "reading": "レモン",
     "romaji": "remon",
     "meaning": "lemon",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "レモン",
+          "を",
+          "かいます"
+        ],
+        "reading": "レモンをかいます",
+        "en": "I buy a lemon."
+      },
+      {
+        "tiles": [
+          "スーパー",
+          "に",
+          "レモン",
+          "が",
+          "あります"
+        ],
+        "reading": "スーパーにレモンがあります",
+        "en": "The supermarket has lemons."
+      }
+    ]
   },
   {
     "id": "v:テニス",
@@ -1016,7 +3260,30 @@
     "reading": "テニス",
     "romaji": "tenisu",
     "meaning": "tennis",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "hobbies",
+    "sentences": [
+      {
+        "tiles": [
+          "テニス",
+          "を",
+          "します"
+        ],
+        "reading": "テニスをします",
+        "en": "I play tennis."
+      },
+      {
+        "tiles": [
+          "ともだち",
+          "と",
+          "テニス",
+          "を",
+          "します"
+        ],
+        "reading": "ともだちとテニスをします",
+        "en": "I play tennis with a friend."
+      }
+    ]
   },
   {
     "id": "v:ネクタイ",
@@ -1027,6 +3294,29 @@
     "meaning": "tie",
     "altMeanings": [
       "necktie"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "おとうさん",
+          "の",
+          "ネクタイ",
+          "です"
+        ],
+        "reading": "おとうさんのネクタイです",
+        "en": "It's my father's tie."
+      },
+      {
+        "tiles": [
+          "あかい",
+          "ネクタイ",
+          "を",
+          "かいます"
+        ],
+        "reading": "あかいネクタイをかいます",
+        "en": "I buy a red tie."
+      }
     ]
   },
   {
@@ -1036,7 +3326,30 @@
     "reading": "ミルク",
     "romaji": "miruku",
     "meaning": "milk",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ミルク",
+          "を",
+          "のみます"
+        ],
+        "reading": "ミルクをのみます",
+        "en": "I drink milk."
+      },
+      {
+        "tiles": [
+          "スーパー",
+          "で",
+          "ミルク",
+          "を",
+          "かいます"
+        ],
+        "reading": "スーパーでミルクをかいます",
+        "en": "I buy milk at the supermarket."
+      }
+    ]
   },
   {
     "id": "v:タオル",
@@ -1045,7 +3358,30 @@
     "reading": "タオル",
     "romaji": "taoru",
     "meaning": "towel",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "タオル",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "タオルはどこですか",
+        "en": "Where is the towel?"
+      },
+      {
+        "tiles": [
+          "タオル",
+          "を",
+          "かいます"
+        ],
+        "reading": "タオルをかいます",
+        "en": "I buy a towel."
+      }
+    ]
   },
   {
     "id": "v:ナイフ",
@@ -1054,7 +3390,33 @@
     "reading": "ナイフ",
     "romaji": "naifu",
     "meaning": "knife",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "ナイフ",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "ナイフがありますか",
+        "en": "Is there a knife?"
+      },
+      {
+        "tiles": [
+          "ナイフ",
+          "は",
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "あります"
+        ],
+        "reading": "ナイフはテーブルのうえにあります",
+        "en": "The knife is on the table."
+      }
+    ]
   },
   {
     "id": "v:トイレ",
@@ -1066,6 +3428,30 @@
     "altMeanings": [
       "bathroom",
       "restroom"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "トイレ",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "トイレはどこですか",
+        "en": "Where is the toilet?"
+      },
+      {
+        "tiles": [
+          "トイレ",
+          "は",
+          "あそこ",
+          "です"
+        ],
+        "reading": "トイレはあそこです",
+        "en": "The toilet is over there."
+      }
     ]
   },
   {
@@ -1075,7 +3461,31 @@
     "reading": "クラス",
     "romaji": "kurasu",
     "meaning": "class",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "クラス",
+          "に",
+          "ともだち",
+          "が",
+          "います"
+        ],
+        "reading": "クラスにともだちがいます",
+        "en": "I have friends in my class."
+      },
+      {
+        "tiles": [
+          "あした",
+          "クラス",
+          "が",
+          "あります"
+        ],
+        "reading": "あしたクラスがあります",
+        "en": "I have class tomorrow."
+      }
+    ]
   },
   {
     "id": "v:テスト",
@@ -1086,6 +3496,30 @@
     "meaning": "test",
     "altMeanings": [
       "exam"
+    ],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "あした",
+          "テスト",
+          "が",
+          "あります"
+        ],
+        "reading": "あしたテストがあります",
+        "en": "There's a test tomorrow."
+      },
+      {
+        "tiles": [
+          "きんようび",
+          "に",
+          "テスト",
+          "が",
+          "あります"
+        ],
+        "reading": "きんようびにテストがあります",
+        "en": "There's a test on Friday."
+      }
     ]
   },
   {
@@ -1098,6 +3532,31 @@
     "altMeanings": [
       "USA",
       "the US"
+    ],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "ともだち",
+          "は",
+          "アメリカ",
+          "に",
+          "います"
+        ],
+        "reading": "ともだちはアメリカにいます",
+        "en": "My friend is in America."
+      },
+      {
+        "tiles": [
+          "アメリカ",
+          "の",
+          "テレビ",
+          "を",
+          "みます"
+        ],
+        "reading": "アメリカのテレビをみます",
+        "en": "I watch American TV."
+      }
     ]
   },
   {
@@ -1107,7 +3566,31 @@
     "reading": "カナダ",
     "romaji": "kanada",
     "meaning": "Canada",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "カナダ",
+          "は",
+          "さむい",
+          "です"
+        ],
+        "reading": "カナダはさむいです",
+        "en": "Canada is cold."
+      },
+      {
+        "tiles": [
+          "かぞく",
+          "と",
+          "カナダ",
+          "に",
+          "いきます"
+        ],
+        "reading": "かぞくとカナダにいきます",
+        "en": "I'm going to Canada with my family."
+      }
+    ]
   },
   {
     "id": "v:レストラン",
@@ -1116,7 +3599,32 @@
     "reading": "レストラン",
     "romaji": "resutoran",
     "meaning": "restaurant",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "レストラン",
+          "で",
+          "ピザ",
+          "を",
+          "たべます"
+        ],
+        "reading": "レストランでピザをたべます",
+        "en": "I eat pizza at a restaurant."
+      },
+      {
+        "tiles": [
+          "レストラン",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "レストランはどこですか",
+        "en": "Where is the restaurant?"
+      }
+    ]
   },
   {
     "id": "v:パン",
@@ -1125,7 +3633,30 @@
     "reading": "パン",
     "romaji": "pan",
     "meaning": "bread",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "パン",
+          "を",
+          "たべます"
+        ],
+        "reading": "パンをたべます",
+        "en": "I eat bread."
+      },
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "パン",
+          "を",
+          "たべます"
+        ],
+        "reading": "あさはパンをたべます",
+        "en": "I eat bread in the morning."
+      }
+    ]
   },
   {
     "id": "v:バナナ",
@@ -1134,7 +3665,29 @@
     "reading": "バナナ",
     "romaji": "banana",
     "meaning": "banana",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "バナナ",
+          "を",
+          "かいます"
+        ],
+        "reading": "バナナをかいます",
+        "en": "I buy bananas."
+      },
+      {
+        "tiles": [
+          "バナナ",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "バナナがすきです",
+        "en": "I like bananas."
+      }
+    ]
   },
   {
     "id": "v:テレビ",
@@ -1145,6 +3698,29 @@
     "meaning": "TV",
     "altMeanings": [
       "television"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "テレビ",
+          "を",
+          "みます"
+        ],
+        "reading": "テレビをみます",
+        "en": "I watch TV."
+      },
+      {
+        "tiles": [
+          "へや",
+          "に",
+          "テレビ",
+          "が",
+          "あります"
+        ],
+        "reading": "へやにテレビがあります",
+        "en": "There's a TV in the room."
+      }
     ]
   },
   {
@@ -1154,7 +3730,32 @@
     "reading": "バス",
     "romaji": "basu",
     "meaning": "bus",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "transport",
+    "sentences": [
+      {
+        "tiles": [
+          "バス",
+          "で",
+          "えき",
+          "に",
+          "いきます"
+        ],
+        "reading": "バスでえきにいきます",
+        "en": "I go to the station by bus."
+      },
+      {
+        "tiles": [
+          "あそこ",
+          "に",
+          "バス",
+          "が",
+          "あります"
+        ],
+        "reading": "あそこにバスがあります",
+        "en": "There's a bus over there."
+      }
+    ]
   },
   {
     "id": "v:ペン",
@@ -1163,7 +3764,31 @@
     "reading": "ペン",
     "romaji": "pen",
     "meaning": "pen",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "ペン",
+          "を",
+          "かいます"
+        ],
+        "reading": "ペンをかいます",
+        "en": "I buy a pen."
+      },
+      {
+        "tiles": [
+          "これ",
+          "は",
+          "わたし",
+          "の",
+          "ペン",
+          "です"
+        ],
+        "reading": "これはわたしのペンです",
+        "en": "This is my pen."
+      }
+    ]
   },
   {
     "id": "v:ピアノ",
@@ -1172,7 +3797,30 @@
     "reading": "ピアノ",
     "romaji": "piano",
     "meaning": "piano",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "hobbies",
+    "sentences": [
+      {
+        "tiles": [
+          "へや",
+          "に",
+          "ピアノ",
+          "が",
+          "あります"
+        ],
+        "reading": "へやにピアノがあります",
+        "en": "There's a piano in the room."
+      },
+      {
+        "tiles": [
+          "ピアノ",
+          "を",
+          "ききます"
+        ],
+        "reading": "ピアノをききます",
+        "en": "I listen to the piano."
+      }
+    ]
   },
   {
     "id": "v:ラジオ",
@@ -1181,7 +3829,30 @@
     "reading": "ラジオ",
     "romaji": "rajio",
     "meaning": "radio",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "ラジオ",
+          "を",
+          "ききます"
+        ],
+        "reading": "ラジオをききます",
+        "en": "I listen to the radio."
+      },
+      {
+        "tiles": [
+          "あさ",
+          "は",
+          "ラジオ",
+          "を",
+          "ききます"
+        ],
+        "reading": "あさはラジオをききます",
+        "en": "I listen to the radio in the morning."
+      }
+    ]
   },
   {
     "id": "v:ドア",
@@ -1190,7 +3861,29 @@
     "reading": "ドア",
     "romaji": "doa",
     "meaning": "door",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "ドア",
+          "は",
+          "あそこ",
+          "です"
+        ],
+        "reading": "ドアはあそこです",
+        "en": "The door is over there."
+      },
+      {
+        "tiles": [
+          "あかい",
+          "ドア",
+          "です"
+        ],
+        "reading": "あかいドアです",
+        "en": "It's a red door."
+      }
+    ]
   },
   {
     "id": "v:ピザ",
@@ -1199,7 +3892,31 @@
     "reading": "ピザ",
     "romaji": "piza",
     "meaning": "pizza",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "レストラン",
+          "で",
+          "ピザ",
+          "を",
+          "たべます"
+        ],
+        "reading": "レストランでピザをたべます",
+        "en": "I eat pizza at a restaurant."
+      },
+      {
+        "tiles": [
+          "ピザ",
+          "は",
+          "おいしい",
+          "です"
+        ],
+        "reading": "ピザはおいしいです",
+        "en": "Pizza is delicious."
+      }
+    ]
   },
   {
     "id": "v:サラダ",
@@ -1208,7 +3925,29 @@
     "reading": "サラダ",
     "romaji": "sarada",
     "meaning": "salad",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "サラダ",
+          "を",
+          "たべます"
+        ],
+        "reading": "サラダをたべます",
+        "en": "I eat a salad."
+      },
+      {
+        "tiles": [
+          "やさい",
+          "の",
+          "サラダ",
+          "です"
+        ],
+        "reading": "やさいのサラダです",
+        "en": "It's a vegetable salad."
+      }
+    ]
   },
   {
     "id": "v:パソコン",
@@ -1221,6 +3960,27 @@
       "PC",
       "laptop",
       "personal computer"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "パソコン",
+          "を",
+          "かいます"
+        ],
+        "reading": "パソコンをかいます",
+        "en": "I buy a computer."
+      },
+      {
+        "tiles": [
+          "あたらしい",
+          "パソコン",
+          "です"
+        ],
+        "reading": "あたらしいパソコンです",
+        "en": "It's a new computer."
+      }
     ]
   },
   {
@@ -1230,7 +3990,30 @@
     "reading": "コーヒー",
     "romaji": "koohii",
     "meaning": "coffee",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "まいにち",
+          "コーヒー",
+          "を",
+          "のみます"
+        ],
+        "reading": "まいにちコーヒーをのみます",
+        "en": "I drink coffee every day."
+      },
+      {
+        "tiles": [
+          "コーヒー",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "コーヒーがすきです",
+        "en": "I like coffee."
+      }
+    ]
   },
   {
     "id": "v:ケーキ",
@@ -1239,7 +4022,32 @@
     "reading": "ケーキ",
     "romaji": "keeki",
     "meaning": "cake",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ケーキ",
+          "を",
+          "たべます"
+        ],
+        "reading": "ケーキをたべます",
+        "en": "I eat cake."
+      },
+      {
+        "tiles": [
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "ケーキ",
+          "が",
+          "あります"
+        ],
+        "reading": "テーブルのうえにケーキがあります",
+        "en": "There's a cake on the table."
+      }
+    ]
   },
   {
     "id": "v:タクシー",
@@ -1248,7 +4056,30 @@
     "reading": "タクシー",
     "romaji": "takushii",
     "meaning": "taxi",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "transport",
+    "sentences": [
+      {
+        "tiles": [
+          "タクシー",
+          "で",
+          "ホテル",
+          "に",
+          "かえります"
+        ],
+        "reading": "タクシーでホテルにかえります",
+        "en": "I go back to the hotel by taxi."
+      },
+      {
+        "tiles": [
+          "タクシー",
+          "で",
+          "いきます"
+        ],
+        "reading": "タクシーでいきます",
+        "en": "I'll go by taxi."
+      }
+    ]
   },
   {
     "id": "v:ノート",
@@ -1257,7 +4088,31 @@
     "reading": "ノート",
     "romaji": "nooto",
     "meaning": "notebook",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "school",
+    "sentences": [
+      {
+        "tiles": [
+          "ノート",
+          "を",
+          "かいます"
+        ],
+        "reading": "ノートをかいます",
+        "en": "I buy a notebook."
+      },
+      {
+        "tiles": [
+          "それ",
+          "は",
+          "わたし",
+          "の",
+          "ノート",
+          "です"
+        ],
+        "reading": "それはわたしのノートです",
+        "en": "That is my notebook."
+      }
+    ]
   },
   {
     "id": "v:ゲーム",
@@ -1268,6 +4123,29 @@
     "meaning": "game",
     "altMeanings": [
       "video game"
+    ],
+    "category": "hobbies",
+    "sentences": [
+      {
+        "tiles": [
+          "ゲーム",
+          "を",
+          "します"
+        ],
+        "reading": "ゲームをします",
+        "en": "I play games."
+      },
+      {
+        "tiles": [
+          "ともだち",
+          "と",
+          "ゲーム",
+          "を",
+          "します"
+        ],
+        "reading": "ともだちとゲームをします",
+        "en": "I play games with a friend."
+      }
     ]
   },
   {
@@ -1279,6 +4157,29 @@
     "meaning": "skiing",
     "altMeanings": [
       "ski"
+    ],
+    "category": "hobbies",
+    "sentences": [
+      {
+        "tiles": [
+          "スキー",
+          "を",
+          "します"
+        ],
+        "reading": "スキーをします",
+        "en": "I go skiing."
+      },
+      {
+        "tiles": [
+          "カナダ",
+          "で",
+          "スキー",
+          "を",
+          "します"
+        ],
+        "reading": "カナダでスキーをします",
+        "en": "I go skiing in Canada."
+      }
     ]
   },
   {
@@ -1290,6 +4191,33 @@
     "meaning": "cup",
     "altMeanings": [
       "glass"
+    ],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "コップ",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "コップはどこですか",
+        "en": "Where are the cups?"
+      },
+      {
+        "tiles": [
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "コップ",
+          "が",
+          "あります"
+        ],
+        "reading": "テーブルのうえにコップがあります",
+        "en": "There's a cup on the table."
+      }
     ]
   },
   {
@@ -1299,7 +4227,32 @@
     "reading": "ベッド",
     "romaji": "beddo",
     "meaning": "bed",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "ベッド",
+          "の",
+          "した",
+          "に",
+          "ねこ",
+          "が",
+          "います"
+        ],
+        "reading": "ベッドのしたにねこがいます",
+        "en": "There's a cat under the bed."
+      },
+      {
+        "tiles": [
+          "おおきい",
+          "ベッド",
+          "です"
+        ],
+        "reading": "おおきいベッドです",
+        "en": "It's a big bed."
+      }
+    ]
   },
   {
     "id": "v:ジュース",
@@ -1308,7 +4261,28 @@
     "reading": "ジュース",
     "romaji": "juusu",
     "meaning": "juice",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ジュース",
+          "を",
+          "のみます"
+        ],
+        "reading": "ジュースをのみます",
+        "en": "I drink juice."
+      },
+      {
+        "tiles": [
+          "ジュース",
+          "を",
+          "かいます"
+        ],
+        "reading": "ジュースをかいます",
+        "en": "I buy juice."
+      }
+    ]
   },
   {
     "id": "v:チーズ",
@@ -1317,7 +4291,29 @@
     "reading": "チーズ",
     "romaji": "chiizu",
     "meaning": "cheese",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "チーズ",
+          "を",
+          "かいます"
+        ],
+        "reading": "チーズをかいます",
+        "en": "I buy cheese."
+      },
+      {
+        "tiles": [
+          "チーズ",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "チーズがすきです",
+        "en": "I like cheese."
+      }
+    ]
   },
   {
     "id": "v:バター",
@@ -1326,7 +4322,29 @@
     "reading": "バター",
     "romaji": "bataa",
     "meaning": "butter",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "バター",
+          "を",
+          "かいます"
+        ],
+        "reading": "バターをかいます",
+        "en": "I buy butter."
+      },
+      {
+        "tiles": [
+          "バター",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "バターがありますか",
+        "en": "Is there any butter?"
+      }
+    ]
   },
   {
     "id": "v:スープ",
@@ -1335,7 +4353,19 @@
     "reading": "スープ",
     "romaji": "suupu",
     "meaning": "soup",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "スープ",
+          "を",
+          "のみます"
+        ],
+        "reading": "スープをのみます",
+        "en": "I have soup."
+      }
+    ]
   },
   {
     "id": "v:カレー",
@@ -1344,7 +4374,29 @@
     "reading": "カレー",
     "romaji": "karee",
     "meaning": "curry",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "カレー",
+          "を",
+          "たべます"
+        ],
+        "reading": "カレーをたべます",
+        "en": "I eat curry."
+      },
+      {
+        "tiles": [
+          "カレー",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "カレーがすきです",
+        "en": "I like curry."
+      }
+    ]
   },
   {
     "id": "v:ラーメン",
@@ -1355,6 +4407,30 @@
     "meaning": "ramen",
     "altMeanings": [
       "noodles"
+    ],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "ラーメン",
+          "を",
+          "たべます"
+        ],
+        "reading": "ラーメンをたべます",
+        "en": "I eat ramen."
+      },
+      {
+        "tiles": [
+          "にほん",
+          "の",
+          "ラーメン",
+          "は",
+          "おいしい",
+          "です"
+        ],
+        "reading": "にほんのラーメンはおいしいです",
+        "en": "Japanese ramen is delicious."
+      }
     ]
   },
   {
@@ -1364,7 +4440,31 @@
     "reading": "スーパー",
     "romaji": "suupaa",
     "meaning": "supermarket",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "places",
+    "sentences": [
+      {
+        "tiles": [
+          "スーパー",
+          "で",
+          "ミルク",
+          "を",
+          "かいます"
+        ],
+        "reading": "スーパーでミルクをかいます",
+        "en": "I buy milk at the supermarket."
+      },
+      {
+        "tiles": [
+          "あした",
+          "スーパー",
+          "に",
+          "いきます"
+        ],
+        "reading": "あしたスーパーにいきます",
+        "en": "I'll go to the supermarket tomorrow."
+      }
+    ]
   },
   {
     "id": "v:テーブル",
@@ -1373,7 +4473,32 @@
     "reading": "テーブル",
     "romaji": "teeburu",
     "meaning": "table",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "ケーキ",
+          "が",
+          "あります"
+        ],
+        "reading": "テーブルのうえにケーキがあります",
+        "en": "There's a cake on the table."
+      },
+      {
+        "tiles": [
+          "あたらしい",
+          "テーブル",
+          "です"
+        ],
+        "reading": "あたらしいテーブルです",
+        "en": "It's a new table."
+      }
+    ]
   },
   {
     "id": "v:シャツ",
@@ -1382,7 +4507,28 @@
     "reading": "シャツ",
     "romaji": "shatsu",
     "meaning": "shirt",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "あかい",
+          "シャツ",
+          "です"
+        ],
+        "reading": "あかいシャツです",
+        "en": "It's a red shirt."
+      },
+      {
+        "tiles": [
+          "シャツ",
+          "を",
+          "かいます"
+        ],
+        "reading": "シャツをかいます",
+        "en": "I buy a shirt."
+      }
+    ]
   },
   {
     "id": "v:サッカー",
@@ -1393,6 +4539,28 @@
     "meaning": "soccer",
     "altMeanings": [
       "football"
+    ],
+    "category": "hobbies",
+    "sentences": [
+      {
+        "tiles": [
+          "サッカー",
+          "を",
+          "します"
+        ],
+        "reading": "サッカーをします",
+        "en": "I play soccer."
+      },
+      {
+        "tiles": [
+          "サッカー",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "サッカーがすきです",
+        "en": "I like soccer."
+      }
     ]
   },
   {
@@ -1402,7 +4570,33 @@
     "reading": "スプーン",
     "romaji": "supuun",
     "meaning": "spoon",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "スプーン",
+          "が",
+          "あります",
+          "か"
+        ],
+        "reading": "スプーンがありますか",
+        "en": "Is there a spoon?"
+      },
+      {
+        "tiles": [
+          "スプーン",
+          "は",
+          "テーブル",
+          "の",
+          "うえ",
+          "に",
+          "あります"
+        ],
+        "reading": "スプーンはテーブルのうえにあります",
+        "en": "The spoon is on the table."
+      }
+    ]
   },
   {
     "id": "v:チョコレート",
@@ -1411,7 +4605,29 @@
     "reading": "チョコレート",
     "romaji": "chokoreeto",
     "meaning": "chocolate",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "food",
+    "sentences": [
+      {
+        "tiles": [
+          "チョコレート",
+          "を",
+          "かいます"
+        ],
+        "reading": "チョコレートをかいます",
+        "en": "I buy chocolate."
+      },
+      {
+        "tiles": [
+          "チョコレート",
+          "が",
+          "すき",
+          "です"
+        ],
+        "reading": "チョコレートがすきです",
+        "en": "I like chocolate."
+      }
+    ]
   },
   {
     "id": "v:メニュー",
@@ -1420,6 +4636,29 @@
     "reading": "メニュー",
     "romaji": "menyuu",
     "meaning": "menu",
-    "altMeanings": []
+    "altMeanings": [],
+    "category": "things",
+    "sentences": [
+      {
+        "tiles": [
+          "メニュー",
+          "を",
+          "みます"
+        ],
+        "reading": "メニューをみます",
+        "en": "I look at the menu."
+      },
+      {
+        "tiles": [
+          "メニュー",
+          "は",
+          "どこ",
+          "です",
+          "か"
+        ],
+        "reading": "メニューはどこですか",
+        "en": "Where is the menu?"
+      }
+    ]
   }
 ]
