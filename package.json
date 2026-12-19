@@ -17,7 +17,7 @@
     "audio:fetch": "tsx scripts/fetch-commons-audio.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "deploy": "npm run build && wrangler d1 migrations apply tomaja --remote && wrangler deploy"
+    "deploy": "tsx scripts/validate-content.ts --strict-audio && npm run build && wrangler d1 migrations apply tomaja --remote && wrangler deploy"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

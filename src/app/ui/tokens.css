@@ -11,8 +11,7 @@
   font-display: swap;
 }
 /*
- * All Japanese text: Klee One SemiBold, a plain textbook-style face whose shapes match handwriting
- * (and the stroke-order guide). unicode-range keeps Latin in the rounded font. Same ranges as
+ * All Japanese text: Noto Sans JP Medium, a plain printed gothic. unicode-range keeps Latin in the rounded font. Same ranges as
  * isJapanese() in scripts/subset-font.ts.
  */
 @font-face {

@@ -1,7 +1,7 @@
 // Two subset fonts, built from every character in content and UI:
 //  - M PLUS Rounded 1c → public/fonts/tomaja*.woff2: Latin UI text only.
-//  - Klee One → public/fonts/tomaja-ja*.woff2: all Japanese. A textbook-style (kyōkasho) face whose
-//    shapes follow handwriting, so what learners read matches how they write it (stroke order).
+//  - Noto Sans JP (variable font pinned to weight 500) → public/fonts/tomaja-ja*.woff2: all Japanese.
+//    A plain, standard printed gothic.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import subsetFont from 'subset-font';
@@ -12,15 +12,15 @@ const FONTS = [
   { family: 'mplusrounded1c', file: 'MPLUSRounded1c-Medium', out: 'tomaja.woff2', ja: false },
   { family: 'mplusrounded1c', file: 'MPLUSRounded1c-ExtraBold', out: 'tomaja-800.woff2', ja: false },
   // One weight for every Japanese size: plain, clear, and half the download of two.
-  { family: 'kleeone', file: 'KleeOne-SemiBold', out: 'tomaja-ja.woff2', ja: true },
-] as const;
+  { family: 'notosansjp', file: 'NotoSansJP[wght]', out: 'tomaja-ja.woff2', ja: true, wght: 500 },
+] as const satisfies readonly { family: string; file: string; out: string; ja: boolean; wght?: number }[];
 const CACHE = join(ROOT, '.cache');
 
 async function download(family: string, name: string): Promise<Buffer> {
   const file = join(CACHE, `${name}.ttf`);
   if (!existsSync(file)) {
     mkdirSync(CACHE, { recursive: true });
-    const url = `https://github.com/google/fonts/raw/main/ofl/${family}/${name}.ttf`;
+    const url = `https://github.com/google/fonts/raw/main/ofl/${family}/${encodeURIComponent(name)}.ttf`;
     console.log(`Downloading ${url}`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`font download failed: ${res.status}`);
@@ -59,7 +59,10 @@ export async function buildFont() {
   mkdirSync(out, { recursive: true });
   const sizes: Record<string, number> = {};
   for (const f of FONTS) {
-    const woff2 = await subsetFont(await download(f.family, f.file), f.ja ? text.ja : text.latin, { targetFormat: 'woff2' });
+    const woff2 = await subsetFont(await download(f.family, f.file), f.ja ? text.ja : text.latin, {
+      targetFormat: 'woff2',
+      ...('wght' in f ? { variationAxes: { wght: f.wght } } : {}),
+    });
     writeFileSync(join(out, f.out), woff2);
     sizes[f.out] = woff2.length;
   }
