@@ -17,6 +17,8 @@ export interface Prompt {
   /** Reading to play. Questions that are "hear → pick" set `listen`. */
   audio?: string;
   listen?: boolean;
+  /** Read `audio` aloud when the question appears: the Japanese is shown and the question isn't about its reading. */
+  autoplay?: boolean;
   /** A sentence: `blank` is hidden (fill it in), `highlight` is the word asked about. */
   sentence?: SentencePrompt;
 }
@@ -299,8 +301,8 @@ function wordMeaning(db: ContentDb, p: Progress, item: Vocab, ctx: ExerciseConte
     mode: 'word-meaning',
     instruction: ex ? `What does ${item.jp} mean here?` : 'What does this mean?',
     prompt: ex
-      ? { sentence: { tiles: ex.tiles, highlight: at, glosses: sentenceGlosses(db, ex.tiles, [at]) }, romaji, audio: item.reading }
-      : { ja: item.jp, romaji, audio: item.reading },
+      ? { sentence: { tiles: ex.tiles, highlight: at, glosses: sentenceGlosses(db, ex.tiles, [at]) }, romaji, audio: ex.reading, autoplay: true }
+      : { ja: item.jp, romaji, audio: item.reading, autoplay: true },
     options: opts.map((v) => ({ label: v.meaning, ja: false })),
     answer: opts.indexOf(item),
     notes: vocabNotes(opts),
