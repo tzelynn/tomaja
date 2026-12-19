@@ -14,7 +14,7 @@ export async function playSession(page: Page, opts: { wrongOnce?: boolean } = {}
   for (let guard = 0; guard < 300; guard++) {
     await expect(gotIt.or(correct).or(cont).or(done).or(typed).or(tiles).first()).toBeVisible();
     if (await done.isVisible()) return;
-    // Correct answers move on by themselves; the screen may change under us, so clicks are best-effort.
+    // Every answer waits for Continue; clicks are best-effort in case the screen changes under us.
     if (await gotIt.isVisible()) await gotIt.click(quick).catch(() => {});
     else if (await cont.isVisible()) await cont.click(quick).catch(() => {});
     else if (await typed.isVisible()) {

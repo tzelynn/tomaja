@@ -18,8 +18,6 @@
 
   const PROMPT_AUDIO_DELAY_MS = 360;
   const REVEAL_AUDIO_DELAY_MS = 220;
-  const MIN_DWELL_MS = 780;
-  const POST_AUDIO_PAUSE_MS = 450;
 
   let {
     question: q,
@@ -44,12 +42,10 @@
   let finished = $state<null | boolean>(null);
   let retryMsg = $state(false);
   let shakeTick = $state(0);
-  let autoPaused = $state(false);
   let revealEl = $state<HTMLDivElement>();
 
   let promptTimer: ReturnType<typeof setTimeout> | null = null;
   let revealTimer: ReturnType<typeof setTimeout> | null = null;
-  let autoTimer: ReturnType<typeof setTimeout> | null = null;
   let gen = 0;
 
   const item = $derived(app.item(q.itemId));
@@ -65,24 +61,14 @@
   function clearTimers() {
     if (promptTimer) clearTimeout(promptTimer);
     if (revealTimer) clearTimeout(revealTimer);
-    if (autoTimer) clearTimeout(autoTimer);
     promptTimer = null;
     revealTimer = null;
-    autoTimer = null;
   }
 
   function cancelPromptAudio() {
     if (promptTimer) {
       clearTimeout(promptTimer);
       promptTimer = null;
-    }
-  }
-
-  function pauseAutoAdvance() {
-    autoPaused = true;
-    if (autoTimer) {
-      clearTimeout(autoTimer);
-      autoTimer = null;
     }
   }
 
@@ -99,8 +85,7 @@
     finished = null;
     retryMsg = false;
     shakeTick = 0;
-    autoPaused = false;
-    if (current.prompt.listen && current.prompt.audio) {
+    if ((current.prompt.listen || current.prompt.autoplay) && current.prompt.audio) {
       const audio = current.prompt.audio;
       const myGen = gen;
       promptTimer = setTimeout(() => {
@@ -123,31 +108,14 @@
     if (correct) playCorrect(streak + 1);
     else playWrong();
 
-    // 2. Speak the reveal pronunciation right after the chime attack so they never clash.
+    // 2. Speak the reveal pronunciation right after the chime attack so they never clash — unless the
+    //    Japanese was already read aloud when the question appeared. The learner moves on with Continue.
+    if (q.prompt.autoplay) return;
     const myGen = gen;
-    const minDwell = new Promise<void>((r) => setTimeout(r, MIN_DWELL_MS));
-    const revealPlayed = new Promise<void>((resolve) => {
-      revealTimer = setTimeout(() => {
-        revealTimer = null;
-        if (myGen !== gen) {
-          resolve();
-          return;
-        }
-        void play(q.revealAudio).finally(resolve);
-      }, REVEAL_AUDIO_DELAY_MS);
-    });
-
-    // 3. Auto-advance on correct answers only after BOTH audio and minimum visual dwell complete,
-    //    plus a comfortable pause (unless the learner tapped replay or pressed Continue early).
-    if (correct) {
-      void Promise.all([revealPlayed, minDwell]).then(() => {
-        if (myGen !== gen || autoPaused) return;
-        autoTimer = setTimeout(() => {
-          autoTimer = null;
-          if (myGen === gen && !autoPaused) next();
-        }, POST_AUDIO_PAUSE_MS);
-      });
-    }
+    revealTimer = setTimeout(() => {
+      revealTimer = null;
+      if (myGen === gen) void play(q.revealAudio);
+    }, REVEAL_AUDIO_DELAY_MS);
   }
 
   function next() {
@@ -199,7 +167,6 @@
         next();
       } else if (key === 'r' && q.revealAudio) {
         e.preventDefault();
-        pauseAutoAdvance();
         void play(q.revealAudio);
       }
       return;
@@ -248,6 +215,9 @@
       {/if}
       {#if q.prompt.romaji}<p class="romaji-help">{q.prompt.romaji}</p>{/if}
       {#if q.prompt.en}<p class="en big">{q.prompt.en}</p>{/if}
+    {/if}
+    {#if q.prompt.autoplay && q.prompt.audio}
+      <SpeakerButton reading={q.prompt.audio} size={40} label="Hear it again" onplay={cancelPromptAudio} />
     {/if}
   </div>
 
@@ -311,7 +281,7 @@
           <p class="reveal-text" lang="ja">{q.revealText}</p>
           {#if q.revealNote}<p class="reveal-note" lang="ja">{q.revealNote}</p>{/if}
         </div>
-        <SpeakerButton reading={q.revealAudio} size={46} onplay={pauseAutoAdvance} />
+        <SpeakerButton reading={q.revealAudio} size={46} />
       </div>
       <Button wide variant={finished ? 'leaf' : 'primary'} onclick={next} shortcut="↵">Continue</Button>
     </div>

@@ -1,7 +1,32 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { playSession } from './helpers';
 
-const CODE = 'local test garden code'; // matches .dev.vars
+/** The signup code the local Worker uses: whatever SIGNUP_CODE is set to in .dev.vars. */
+function localSignupCode(): string {
+  let vars = '';
+  try {
+    vars = readFileSync(new URL('../../.dev.vars', import.meta.url), 'utf8');
+  } catch {
+    throw new Error('.dev.vars not found: set SIGNUP_CODE there (see CLAUDE.md setup)');
+  }
+  let code: string | undefined;
+  for (const line of vars.split(/\r?\n/)) {
+    const m = /^\s*SIGNUP_CODE\s*=\s*(.*?)\s*$/.exec(line);
+    if (m) code = m[1].replace(/^(["'])(.*)\1$/, '$2');
+  }
+  if (!code) throw new Error('SIGNUP_CODE is not set in .dev.vars');
+  return code;
+}
+
+const CODE = localSignupCode();
+
+// Signup attempts are throttled per IP (5 wrong codes / 15 min). Every run spends one on purpose, so
+// back-to-back runs would lock the local Worker out; start each run with a clean slate (local D1 only).
+test.beforeAll(() => {
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'tomaja', '--local', '--command', 'DELETE FROM attempts'], { stdio: 'ignore' });
+});
 
 async function openSettingsForm(page: Page, which: 'Start a new garden' | 'Open an existing garden', name: string, code = CODE) {
   await page.getByRole('link', { name: 'Settings' }).click();
