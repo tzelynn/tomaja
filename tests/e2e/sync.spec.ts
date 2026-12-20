@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { playSession, skipCelebrations } from './helpers';
+import { expectPlantedHiragana, playSession, skipCelebrations } from './helpers';
 
 /** The signup code the local Worker uses: whatever SIGNUP_CODE is set to in .dev.vars. */
 function localSignupCode(): string {
@@ -80,8 +80,7 @@ test('two devices converge after studying offline', async ({ browser }) => {
     await expect(p.getByText('Synced just now')).toBeVisible();
   }
   for (const p of [a, b]) {
-    await p.getByRole('link', { name: 'Garden' }).click();
-    await expect(p.getByRole('heading', { name: /Hiragana 10\/46/ })).toBeVisible();
+    await expectPlantedHiragana(p, 10);
   }
 
   // Deleting the garden frees the server rows; the device keeps its copy.

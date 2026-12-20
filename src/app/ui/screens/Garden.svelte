@@ -1,15 +1,15 @@
 <!--
   Garden (home, spec §7.1): Toma with one primary button, the week's sunny days, and the tomato
   patch: one potted plant per variety, growing towards its harvest. Per-item plants live in the
-  catalogue; here each bed is a single progress line.
+  catalogue.
 -->
 <script lang="ts">
   import { nextAction } from '../../engine/queue';
   import { growthStage, totalTomatoes, varietyGrowth, type VarietyGrowth } from '../../engine/rewards';
   import { app } from '../../store/progress.svelte';
   import Toma from '../art/Toma.svelte';
+  import VarietyArt from '../art/VarietyArt.svelte';
   import VarietyPlant from '../art/VarietyPlant.svelte';
-  import BedProgress from '../components/BedProgress.svelte';
   import Button from '../components/Button.svelte';
   import Celebration from '../components/Celebration.svelte';
   import ProgressBar from '../components/ProgressBar.svelte';
@@ -115,11 +115,7 @@
     </div>
     <ul class="stats">
       <li class="stat tomatoes" aria-label="{tomatoes} tomatoes">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          <circle cx="12" cy="14" r="8" fill="#e5493a" />
-          <circle cx="9" cy="11.5" r="1.6" fill="#fff" opacity="0.5" />
-          <path d="M12 6 l-4 -1.5 l2.5 2.5 l-4 .8 l4.5 .4 l-1.5 2.5 l2.5 -2 l2.5 2 l-1.5 -2.5 l4.5 -.4 l-4 -.8 l2.5 -2.5z" fill="#4c9a5b" />
-        </svg>
+        <VarietyArt id="round" colour="#f08769" size={26} />
         <strong>{tomatoes}</strong>
       </li>
       <li class="stat" aria-label="{app.progress.days.size} sunny days">
@@ -175,14 +171,6 @@
       <TomatoPatch {growth} {fresh} onselect={open} />
     </div>
   </section>
-
-  <section class="beds-card card" aria-labelledby="beds-h">
-    <div class="patch-head">
-      <h2 id="beds-h">Garden beds</h2>
-      <a class="count" href="#/catalogue">All seeds</a>
-    </div>
-    <BedProgress />
-  </section>
 </div>
 
 <Sheet bind:open={sheetOpen} title="Variety details">
@@ -210,13 +198,12 @@
   .garden {
     display: grid;
     gap: var(--space-4);
-    grid-template-areas: 'top' 'hero' 'patch' 'beds';
+    grid-template-areas: 'top' 'hero' 'patch';
   }
   @media (min-width: 960px) {
     .garden {
       grid-template-columns: minmax(300px, 360px) 1fr;
-      grid-template-areas: 'top top' 'hero patch' 'beds patch';
-      grid-template-rows: auto auto 1fr;
+      grid-template-areas: 'top top' 'hero patch';
       gap: var(--space-5);
       align-items: start;
     }
@@ -305,11 +292,6 @@
     display: grid;
     gap: var(--space-4);
     background: linear-gradient(180deg, var(--white) 0%, color-mix(in srgb, var(--white), var(--sun-soft) 45%) 100%);
-  }
-  .beds-card {
-    grid-area: beds;
-    display: grid;
-    gap: var(--space-2);
   }
   .patch-head {
     display: flex;

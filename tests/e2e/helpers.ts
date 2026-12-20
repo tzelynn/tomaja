@@ -47,3 +47,11 @@ export async function skipCelebrations(page: Page): Promise<void> {
   const ids = (JSON.parse(readFileSync(new URL('../../content/varieties.json', import.meta.url), 'utf8')) as { id: string }[]).map((v) => v.id);
   await page.addInitScript((seen) => localStorage.setItem('tomaja:seen-varieties', JSON.stringify(seen)), ids);
 }
+
+/** Opens the catalogue and expects exactly `n` hiragana to be planted (past the seed stage). */
+export async function expectPlantedHiragana(page: Page, n: number): Promise<void> {
+  await page.getByRole('link', { name: 'Catalogue' }).click();
+  const grid = page.getByRole('grid', { name: 'Characters' });
+  await expect(grid).toBeVisible();
+  await expect(grid.locator('[role=gridcell][aria-label]:not([aria-label$=", Seed"])')).toHaveCount(n);
+}
