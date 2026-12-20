@@ -154,9 +154,9 @@
 
   <section aria-labelledby="study-h">
     <h2 id="study-h">Preferences</h2>
-    <fieldset class="setting">
-      <legend>Appearance<br /><span class="small muted">Auto follows this device</span></legend>
-      <div class="segmented">
+    <div class="setting wrap">
+      <span><span id="theme-h">Appearance</span><br /><span id="theme-hint" class="small muted">Auto follows this device</span></span>
+      <div class="segmented" role="radiogroup" aria-labelledby="theme-h" aria-describedby="theme-hint">
         {#each THEMES as t (t.value)}
           <label>
             <input type="radio" name="theme" value={t.value} checked={theme.pref === t.value} onchange={() => setThemePref(t.value)} />
@@ -164,7 +164,7 @@
           </label>
         {/each}
       </div>
-    </fieldset>
+    </div>
     <label class="setting">
       <span>Pronunciation audio</span>
       <input type="checkbox" role="switch" checked={app.settings.audio} onchange={(e) => setAudio(e.currentTarget.checked)} />
@@ -266,15 +266,9 @@
     gap: var(--space-3);
     min-height: var(--tap);
   }
-  fieldset.setting {
-    border: none;
-    margin: 0;
-    padding: 0;
-  }
-  /* A legend can't be a flex item, so float it to share the row with the control. */
-  legend {
-    float: left;
-    padding: 0;
+  /* On narrow phones the control drops below its label. */
+  .setting.wrap {
+    flex-wrap: wrap;
     font-weight: 700;
   }
   .segmented {
