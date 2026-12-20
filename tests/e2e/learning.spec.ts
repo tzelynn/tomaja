@@ -80,3 +80,25 @@ test('can choose between planting and watering anytime, even when nothing is due
   await page.getByRole('button', { name: 'Back to the garden', exact: true }).click();
   await expect(page.getByLabel(/^\d+ tomatoes$/)).toHaveAttribute('aria-label', tomatoesBefore!);
 });
+
+test('garden bars grow from where they were last seen once scrolled into view', async ({ page }) => {
+  await skipCelebrations(page);
+  await page.goto('/');
+  const bed = page.getByRole('link', { name: /^Hiragana \d+\/46/ });
+  /** Total width of the bed's stage segments, in percent of the bar. */
+  const filled = () => bed.locator('.bar span').evaluateAll((els) => els.reduce((n, el) => n + parseFloat((el as HTMLElement).style.width || '0'), 0));
+  await bed.scrollIntoViewIfNeeded();
+  expect(await filled()).toBe(0);
+
+  await page.getByRole('button', { name: 'Plant your first seeds' }).click();
+  await playSession(page);
+  await page.getByRole('button', { name: /Back to the garden/ }).click();
+
+  // Below the fold on a phone, the bar still shows what was seen before the lesson…
+  await expect(page.getByRole('heading', { name: 'Hiragana 5/46' })).toBeAttached();
+  expect(await bed.isVisible() && (await bed.boundingBox())!.y > page.viewportSize()!.height).toBe(true);
+  expect(await filled()).toBe(0);
+  // …and grows to the new counts once it comes into view.
+  await bed.scrollIntoViewIfNeeded();
+  await expect.poll(filled).toBeCloseTo((5 / 46) * 100, 1);
+});

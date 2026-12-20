@@ -112,10 +112,16 @@ mounts and a value has changed, the bars start at the old widths and ease to the
 On phones the beds card sits below the fold, so the animation starts the first time the bar
 scrolls into view (one `IntersectionObserver`), never off-screen.
 
-**How:** a `<script module>` variable in `BedProgress.svelte` (in memory, not persisted, not synced)
-holding the last counts per unit. Always render every stage segment, at `flex-grow: 0` when empty,
-so `transition: flex-grow` can animate it in. The global reduced-motion rule in `tokens.css` already
-turns transitions off. The first visit of a page load doesn't animate.
+**Status:** built.
+
+**How:** `LastShown` (`src/app/ui/last-shown.svelte.ts`) keeps an in-memory snapshot per bar for
+the page session (not persisted, not synced). Until its element is half in view it renders the
+snapshot, then the current value, so the existing CSS width transition eases the change. Both
+`BedProgress` (keyed by bed) and the garden's next-harvest bar (keyed by variety) use it. The bed
+segments are percentage widths rather than `flex-grow`, so a stage that didn't exist yet grows
+from 0. Counts and labels are always current: only the drawn widths lag. The global
+reduced-motion rule turns the transition off, and the first view of a page load doesn't animate.
+Covered by an e2e test (`learning.spec.ts`).
 
 ---
 

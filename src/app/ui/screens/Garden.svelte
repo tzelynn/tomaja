@@ -17,6 +17,7 @@
   import TomatoPatch from '../components/TomatoPatch.svelte';
   import WeekStrip from '../components/WeekStrip.svelte';
   import { markSeen, seen, varietyHint, varietyRemaining } from '../varieties.svelte';
+  import { LastShown } from '../last-shown.svelte';
   import { handleVerticalArrowNav, isInteractiveTarget, shouldIgnoreShortcut } from '../keyboard';
   import { go } from '../router.svelte';
 
@@ -66,6 +67,8 @@
 
   const growth = $derived((app.version, varietyGrowth(app.content, app.progress)));
   const earnedCount = $derived(growth.filter((g) => g.earned).length);
+  /** The next-harvest bar grows from where it was when the learner last saw it. */
+  const shownGrowth = new LastShown('variety-growth', () => new Map(growth.map((g) => [g.variety.id, g.progress])));
   /** The unearned variety closest to harvest: the next thing to aim for. */
   const next = $derived(growth.filter((g) => !g.earned).reduce<VarietyGrowth | null>((a, g) => (!a || g.progress > a.progress ? g : a), null));
 
@@ -163,7 +166,7 @@
         <span class="next-text">
           <span class="next-kicker">{next.progress > 0 ? 'Ripening next' : 'Your next harvest'}</span>
           <strong>{varietyHint(next.variety.condition)}</strong>
-          <span class="next-bar"><ProgressBar value={next.progress} label="Next harvest" /></span>
+          <span class="next-bar" {@attach shownGrowth.reveal}><ProgressBar value={shownGrowth.value.get(next.variety.id) ?? next.progress} label="Next harvest" /></span>
           <span class="muted small">{varietyRemaining(next)}</span>
         </span>
       </button>

@@ -1,7 +1,11 @@
-<!-- One line per garden bed: how many seeds are planted, and how grown they are, by stage. -->
+<!--
+  One line per garden bed: how many seeds are planted, and how grown they are, by stage. After a
+  session the bars grow from where the learner last saw them (LastShown).
+-->
 <script lang="ts">
   import { stageOf, STAGES, STAGE_LABELS, type Stage } from '../../engine/stage';
   import { app } from '../../store/progress.svelte';
+  import { LastShown } from '../last-shown.svelte';
 
   const COLOURS: Record<Stage, string> = {
     seed: 'transparent',
@@ -22,18 +26,25 @@
       return { ...u, total: ids.length, planted: ids.length - counts.seed, counts, tab };
     });
   });
+
+  const shown = new LastShown('beds', () => new Map(beds.map((b) => [b.id, b.counts])));
+  /** Bar widths as a share of the bed, from the counts last shown (numbers and labels are always current). */
+  function widths(b: (typeof beds)[number]): Record<Stage, number> {
+    const counts = shown.value.get(b.id) ?? b.counts;
+    return Object.fromEntries(STAGES.map((s) => [s, b.total ? (counts[s] / b.total) * 100 : 0])) as Record<Stage, number>;
+  }
 </script>
 
-<ul class="beds">
+<ul class="beds" {@attach shown.reveal}>
   {#each beds as b (b.id)}
+    {@const w = widths(b)}
     <li class:empty={b.planted === 0}>
       <a href="#/catalogue?tab={b.tab}">
         <h3>{b.title} <span class="num">{b.planted}/{b.total}</span></h3>
         <span class="bar" role="img" aria-label={STAGES.filter((s) => s !== 'seed' && b.counts[s]).map((s) => `${b.counts[s]} ${STAGE_LABELS[s].toLowerCase()}`).join(', ') || 'Nothing planted yet'}>
           {#each STAGES.slice(1) as s}
-            {#if b.counts[s]}<span style:flex-grow={b.counts[s]} style:background={COLOURS[s]}></span>{/if}
+            <span style:width="{w[s]}%" style:background={COLOURS[s]}></span>
           {/each}
-          {#if b.counts.seed}<span class="rest" style:flex-grow={b.counts.seed}></span>{/if}
         </span>
       </a>
     </li>
@@ -84,9 +95,7 @@
     background: var(--cream-deep);
   }
   .bar span {
-    flex-basis: 0;
-  }
-  .rest {
-    background: transparent;
+    flex: none;
+    transition: width 0.8s ease-out;
   }
 </style>
