@@ -15,7 +15,7 @@
     ['words', 'Words'],
     ['grammar', 'Grammar'],
   ];
-  // A bed on the garden screen links straight to its tab: #/catalogue?tab=words.
+  // Links can open a tab directly: #/catalogue?tab=words.
   const asked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab');
   let tab = $state<Tab>(TABS.some(([k]) => k === asked) ? (asked as Tab) : 'hira');
   let selected = $state<ItemId | null>(null);
