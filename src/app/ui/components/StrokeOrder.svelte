@@ -67,7 +67,7 @@
         {@const paths = strokes[ci]}
         <div class="glyph" class:small={/[ゃゅょャュョっッ]/.test(c) && chars.length > 1}>
           <svg viewBox="0 0 109 109" aria-label="Stroke order for {c}" role="img">
-            <path d="M54.5 4v101M4 54.5h101" stroke="#f1e3cf" stroke-width="1" stroke-dasharray="4 4" />
+            <path class="guide" d="M54.5 4v101M4 54.5h101" stroke-width="1" stroke-dasharray="4 4" />
             {#if paths}
               {#each paths as d}
                 <path {d} class="ghost" />
@@ -144,9 +144,12 @@
     height: 100%;
     touch-action: none;
   }
+  .guide {
+    stroke: var(--cream-deep);
+  }
   .ghost {
     fill: none;
-    stroke: #eadcc6;
+    stroke: var(--line);
     stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;

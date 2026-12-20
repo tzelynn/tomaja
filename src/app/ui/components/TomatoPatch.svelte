@@ -57,8 +57,8 @@
     right: -40%;
     bottom: -4px;
     height: 8px;
-    background: #e8cfa8;
-    box-shadow: 0 3px 0 #d6b88c;
+    background: var(--wood);
+    box-shadow: 0 3px 0 var(--wood-edge);
   }
   .pot {
     position: relative;
@@ -75,7 +75,7 @@
   }
   @media (hover: hover) {
     .pot:hover {
-      background: rgba(255, 255, 255, 0.55);
+      background: color-mix(in srgb, var(--white) 55%, transparent);
     }
     .pot:hover .sway {
       animation: sway 1.2s ease-in-out;
@@ -97,9 +97,9 @@
     line-height: 1.1;
     padding: 3px 9px;
     border-radius: 6px;
-    background: #f3dfbd;
-    color: #7a5634;
-    box-shadow: 0 2px 0 #e0c59a;
+    background: var(--wood-tag);
+    color: var(--wood-ink);
+    box-shadow: 0 2px 0 var(--wood-edge);
     max-width: 100%;
     text-align: center;
   }
@@ -128,7 +128,7 @@
     z-index: 1;
     font-size: 0.7rem;
     font-weight: 800;
-    color: var(--white);
+    color: var(--on-accent);
     background: var(--tomato-strong);
     border-radius: var(--radius-full);
     padding: 2px 8px;

@@ -58,7 +58,7 @@
     border-radius: var(--radius-full);
     border: none;
     background: var(--tomato-strong);
-    color: var(--white);
+    color: var(--on-accent);
     font-weight: 800;
   }
   .page {

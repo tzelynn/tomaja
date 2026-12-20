@@ -395,7 +395,7 @@
   }
   .hint {
     background: var(--sun-soft);
-    border: 2px solid #f5dfa0;
+    border: 2px solid var(--sun-line);
     border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4);
   }
@@ -441,7 +441,7 @@
     height: 34px;
     border-radius: var(--radius-full);
     background: var(--tomato-strong);
-    color: var(--white);
+    color: var(--on-accent);
     display: grid;
     place-items: center;
     flex: none;
@@ -458,11 +458,11 @@
   .verdict {
     font-weight: 800;
     font-size: var(--text-l);
-    color: #95261c;
+    color: var(--tomato-ink);
     line-height: 1.2;
   }
   .reveal.right .verdict {
-    color: #1d562b;
+    color: var(--leaf-ink);
   }
   .reveal-text {
     font-size: var(--text-m);
@@ -476,7 +476,7 @@
   }
   .picked {
     font-size: var(--text-s);
-    color: #5a3d39;
+    color: var(--ink-soft);
     font-weight: 600;
   }
   @keyframes slideUp {

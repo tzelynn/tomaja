@@ -48,7 +48,7 @@
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     padding: 0 var(--space-2) env(safe-area-inset-bottom);
     display: flex;
-    background: rgba(255, 253, 249, 0.94);
+    background: color-mix(in srgb, var(--white) 94%, transparent);
     backdrop-filter: blur(8px);
     border-top: 2px solid var(--cream-deep);
     z-index: 10;

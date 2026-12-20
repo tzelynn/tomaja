@@ -48,6 +48,23 @@
   --white: #fffdf9;
   --soil: #c99a6e;
   --soil-dark: #a47650;
+  --on-accent: #fffdf9; /* text on tomato/leaf buttons: light in both themes */
+  --leaf-ink: #2f7340; /* leaf-green text */
+  --sun-line: #f5dfa0; /* border of sun-soft panels */
+  --sun-edge: #e5c36c; /* 3D edge under sun-soft buttons */
+  --sun-ink: #7a5208; /* text on sun-soft */
+  --line: #e7d7bf; /* faint outlines: empty days, stroke-order ghosts */
+  --wood: #e8cfa8; /* patch shelf */
+  --wood-edge: #d6b88c;
+  --wood-tag: #f3dfbd; /* name tags of growing varieties */
+  --wood-ink: #7a5634;
+  /* catalogue stage chips: all keep AA contrast for ink text */
+  --st-seed: #f3e9da;
+  --st-sprout: #e6f2d9;
+  --st-seedling: #c9e6c4;
+  --st-flowering: #ffe8a3;
+  --st-green: #cfe7a6;
+  --st-ripe: #f9b3a9;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -75,6 +92,40 @@
   --rail-w: 104px; /* side navigation on wide screens */
   --tabbar-h: 64px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/*
+ * Night garden. Tokens keep their role (cream = page, white = card, ink = text), not their day
+ * colour. Set by theme.ts and the inline script in index.html, before first paint. Accent colours
+ * (tomato, leaf, sun) stay as they are so they glow against the dusk. Every text pair passes AA.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --cream: #1c1820;
+  --cream-deep: #3a3240;
+  --white: #28222d;
+  --ink: #f4ebe0;
+  --ink-soft: #bfb0a6;
+  --tomato-ink: #ff8f80;
+  --tomato-soft: #4b2a2c;
+  --leaf-ink: #86d295;
+  --leaf-soft: #22382a;
+  --sun-soft: #3d3322;
+  --sun-line: #6e5a2a;
+  --sun-edge: #5a4a22;
+  --sun-ink: #ffd47a;
+  --line: #4a4150;
+  --wood: #5b4636;
+  --wood-edge: #45352a;
+  --wood-tag: #4e3d31;
+  --wood-ink: #f0d9bb;
+  --st-seed: #3a3240;
+  --st-sprout: #2c3f2e;
+  --st-seedling: #2f4a33;
+  --st-flowering: #4d4020;
+  --st-green: #3c4a24;
+  --st-ripe: #5a2e2d;
+  --shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
 *,

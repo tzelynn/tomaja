@@ -160,7 +160,7 @@
   .again {
     font-size: var(--text-s);
     font-weight: 800;
-    color: var(--leaf-strong);
+    color: var(--leaf-ink);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -201,7 +201,7 @@
   .label {
     width: 100%;
     background: var(--sun-soft);
-    border: 2px solid #f5dfa0;
+    border: 2px solid var(--sun-line);
     border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4);
     max-width: 44ch;

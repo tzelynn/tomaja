@@ -248,7 +248,7 @@
   }
   .ripe {
     background: var(--sun-soft);
-    border: 2px solid #f5dfa0;
+    border: 2px solid var(--sun-line);
     border-radius: var(--radius-m);
     padding: var(--space-2) var(--space-3);
     font-weight: 700;

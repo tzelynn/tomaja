@@ -305,7 +305,7 @@
   }
   .tabs button[aria-selected='true'] {
     background: var(--tomato-strong);
-    color: var(--white);
+    color: var(--on-accent);
   }
   .legend {
     list-style: none;
@@ -436,24 +436,24 @@
     font-size: var(--text-s);
     font-weight: 600;
   }
-  /* stage colours: all keep AA contrast for the ink text */
+  /* stage colours (tokens.css): all keep AA contrast for the ink text */
   .st-seed {
-    background: #f3e9da;
-    color: #6e5c58;
+    background: var(--st-seed);
+    color: var(--ink-soft);
   }
   .st-sprout {
-    background: #e6f2d9;
+    background: var(--st-sprout);
   }
   .st-seedling {
-    background: #c9e6c4;
+    background: var(--st-seedling);
   }
   .st-flowering {
-    background: #ffe8a3;
+    background: var(--st-flowering);
   }
   .st-green {
-    background: #cfe7a6;
+    background: var(--st-green);
   }
   .st-ripe {
-    background: #f9b3a9;
+    background: var(--st-ripe);
   }
 </style>

@@ -72,7 +72,7 @@
   @media (hover: hover) {
     .opt:hover:not(:disabled):not([aria-disabled='true']) {
       border-color: var(--soil);
-      background: #fffaf2;
+      background: var(--cream);
     }
   }
   .opt:active:not(:disabled):not([aria-disabled='true']) {
@@ -103,7 +103,7 @@
   .right .key {
     border-color: var(--leaf);
     background: var(--white);
-    color: var(--leaf-strong);
+    color: var(--leaf-ink);
   }
   .wrong {
     background: var(--tomato-soft);

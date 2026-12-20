@@ -74,19 +74,26 @@ confusing). The theme is just the garden at dusk: calm colours, nothing extra.
 - Hard-coded chrome colours move to tokens: the patch-card gradient, the `.next` dashed border, pot
   tags, the shelf, the meter track and the stage colours in `BedProgress`. These are about 30 values,
   mostly in `Garden`, `TomatoPatch`, `BedProgress`, `Catalogue`, `WeekStrip` and `Button`.
-- Settings: one row, **Appearance: Auto / Light / Dark**, default Auto (`prefers-color-scheme`).
+- Settings: one row, **Appearance: Auto / Light / Dark** (a radio group styled as a segmented control), default Auto.
+
+**Status:** built.
 
 **How (no flash, no load cost):**
-- Dark tokens in `tokens.css` under `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {…} }`
-  and `:root[data-theme='night'] {…}`, plus `color-scheme: light dark` so scrollbars and form
-  controls follow.
-- The override is a **device preference in `localStorage`**, not in synced `settings`. A phone in bed
-  and a laptop at a desk can want different themes, and this needs no merge rule. A 3-line inline
-  script in `index.html` sets `data-theme` before first paint, so the page never flashes light first.
-- Two `<meta name="theme-color">` tags with `media="(prefers-color-scheme: …)"`. The manifest
-  colour stays light.
-- Tests: `a11y.spec.ts` runs each route a second time with `page.emulateMedia({ colorScheme: 'dark' })`.
-  Add a unit test that the Settings override writes `data-theme`.
+- One `:root[data-theme='dark']` block in `tokens.css` overrides the role tokens. Tokens keep their
+  role (`--cream` = page, `--white` = card, `--ink` = text), not their day colour. Text on accent
+  buttons moved to a constant `--on-accent`, and roles the palette lacked got tokens (`--leaf-ink`,
+  `--sun-line/-edge/-ink`, `--line`, `--wood*`, `--st-*` stage chips). Tints of existing tokens use
+  `color-mix()` instead of new tokens.
+- Not CSS `light-dark()`: on Safari before 17.5 it would invalidate every colour token. And not
+  a `prefers-color-scheme` media query plus an override block, which would mean listing every
+  value twice.
+- The preference (`auto`/`light`/`dark`) is a **device preference in `localStorage`**
+  (`tomaja:theme`), not synced `settings`. A phone in bed and a laptop at a desk can want different
+  themes, and it needs no merge rule. A few lines of inline script in `index.html` resolve it and set
+  `data-theme` and `theme-color` before first paint. `theme.svelte.ts` takes over: Settings changes,
+  and live system changes while on Auto. The pure rule lives in `theme-rule.ts` (unit tested).
+- Tests: `a11y.spec.ts` runs axe on every route in both colour schemes, and checks that the
+  override applies, survives a reload and that Auto follows the system again.
 
 ### 1. Watering you can see (build, cut down)
 

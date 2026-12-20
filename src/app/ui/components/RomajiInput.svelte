@@ -93,7 +93,7 @@
     border-radius: var(--radius-m);
     border: none;
     background: var(--leaf-strong);
-    color: var(--white);
+    color: var(--on-accent);
     font-size: 1.5rem;
     font-weight: 800;
     box-shadow: 0 4px 0 #1f532c;

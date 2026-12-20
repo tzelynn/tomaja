@@ -301,7 +301,7 @@
     grid-area: patch;
     display: grid;
     gap: var(--space-4);
-    background: linear-gradient(180deg, #fffdf9 0%, #fff6e6 100%);
+    background: linear-gradient(180deg, var(--white) 0%, color-mix(in srgb, var(--white), var(--sun-soft) 45%) 100%);
   }
   .beds-card {
     grid-area: beds;
@@ -336,7 +336,7 @@
     align-items: center;
     gap: var(--space-3);
     text-align: left;
-    border: 2px dashed #ecd3ad;
+    border: 2px dashed var(--sun-line);
     background: var(--sun-soft);
     border-radius: var(--radius-m);
     padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
@@ -356,7 +356,7 @@
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #7a5208;
+    color: var(--sun-ink);
   }
   .next-bar {
     display: flex;
