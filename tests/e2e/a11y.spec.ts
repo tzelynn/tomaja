@@ -1,15 +1,38 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-for (const route of ['/', '/#/catalogue', '/#/basket', '/#/settings', '/#/plant', '/#/water']) {
-  test(`no axe violations on ${route}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(route);
-    await page.waitForTimeout(1200);
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-  });
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const route of ['/', '/#/catalogue', '/#/basket', '/#/settings', '/#/plant', '/#/water']) {
+    test(`no axe violations on ${route} (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+      await page.waitForTimeout(1200);
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+    });
+  }
 }
+
+test('the appearance setting overrides the system theme and survives a reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/#/settings');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1c1820');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+
+  // Auto follows the system again, including live changes.
+  await page.getByRole('radio', { name: 'Auto' }).check();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+});
 
 /** Completes an active planting or watering session using only the keyboard. */
 async function playSessionWithKeyboard(page: Page): Promise<{ sawTiles: boolean }> {
@@ -122,6 +145,11 @@ test('the entire game can be played with the keyboard alone', async ({ page }) =
   await page.keyboard.press('w');
   await expect(page.getByText('Extra watering — just for practice')).toBeVisible();
   await page.keyboard.press('Escape');
+  // The first lesson earned a variety: its celebration takes focus and Enter puts it away.
+  await expect(page.getByRole('dialog', { name: 'Cherry' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to my patch' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Cherry' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Plant new seeds' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Water your garden' })).toBeVisible();
 });

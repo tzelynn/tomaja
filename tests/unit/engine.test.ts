@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAnswer, totalTomatoes, varieties } from '../../src/app/engine/rewards';
+import { applyAnswer, totalTomatoes, varieties, varietyGrowth } from '../../src/app/engine/rewards';
 import { stageOf, stageIndex, isWilting } from '../../src/app/engine/stage';
 import { availableOfKind, nextPacket, unitComplete } from '../../src/app/engine/unlocks';
 import { arrangeMixed, Lesson, lessonWarmups, MASTERY, MAX_ACTIVE, nextAction, practiceSession, Review, reviewSession } from '../../src/app/engine/queue';
@@ -293,6 +293,24 @@ describe('rewards', () => {
     const p = emptyProgress();
     p.items.set('h:あ', st);
     expect(totalTomatoes(p)).toBe(12);
+  });
+  it('variety growth tracks each condition and agrees with varieties()', async () => {
+    const db = await realContent();
+    const s = await scheduler();
+    const p = emptyProgress();
+    const none = varietyGrowth(db, p);
+    expect(none.map((g) => g.variety.id)).toEqual(db.index.varieties.map((v) => v.id));
+    expect(none.every((g) => g.progress === 0 && !g.earned)).toBe(true);
+    const st = applyAnswer(s, undefined, 'h:あ', 'good', T0).state;
+    p.items.set('h:あ', { ...st, tomatoes: 25 });
+    p.days.add('2026-01-01');
+    const g = Object.fromEntries(varietyGrowth(db, p).map((x) => [x.variety.id, x]));
+    expect(g.cherry).toMatchObject({ earned: true, progress: 1 });
+    expect(g.roma).toMatchObject({ earned: false, have: 25, need: 50, progress: 0.5 });
+    expect(g['yellow-pear']).toMatchObject({ have: 1, need: 5 });
+    expect(g.momotaro.have).toBe(1);
+    const earned = new Set(varieties(db, p).map((v) => v.id));
+    for (const x of Object.values(g)) expect(x.earned).toBe(earned.has(x.variety.id));
   });
 });
 

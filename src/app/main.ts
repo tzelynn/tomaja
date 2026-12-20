@@ -5,6 +5,9 @@ import { app } from './store/progress.svelte';
 import { loadVoices, onAudioChange, retryBlocked, setAudioEnabled, setClips } from './audio/play';
 import { setSfxEnabled } from './audio/sfx';
 import { startSyncTriggers } from './sync/client.svelte';
+import { startTheme } from './ui/theme.svelte';
+
+startTheme();
 
 mount(App, { target: document.getElementById('app')! });
 

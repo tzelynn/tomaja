@@ -21,7 +21,7 @@
     border: none;
     padding: 0;
     margin: auto auto 0;
-    width: min(100%, var(--column));
+    width: min(100%, 560px);
     max-height: 88dvh;
     border-radius: var(--radius-m) var(--radius-m) 0 0;
     background: var(--white);
@@ -55,6 +55,16 @@
     background: none;
     font-size: 28px;
     color: var(--ink-soft);
+  }
+  /* Wide screens: a centred card instead of a bottom sheet. */
+  @media (min-width: 720px) {
+    dialog {
+      margin: auto;
+      border-radius: 28px;
+    }
+    .handle {
+      visibility: hidden;
+    }
   }
   @keyframes up {
     from {

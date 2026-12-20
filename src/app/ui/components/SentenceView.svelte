@@ -163,7 +163,7 @@
   }
   .blank.filled {
     border-color: var(--leaf);
-    color: var(--leaf-strong);
+    color: var(--leaf-ink);
   }
   .gloss {
     min-height: 1.5em;

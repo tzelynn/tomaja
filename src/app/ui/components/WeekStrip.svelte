@@ -21,7 +21,7 @@
             <rect x="11" y="1.5" width="2" height="4" rx="1" fill="#ffc94d" transform="rotate({r} 12 12)" />
           {/each}
         {:else}
-          <circle cx="12" cy="12" r="5" fill="none" stroke="#e7d7bf" stroke-width="2" />
+          <circle class="empty" cx="12" cy="12" r="5" fill="none" stroke-width="2" />
         {/if}
       </svg>
       <span>{d.label}</span>
@@ -44,6 +44,9 @@
     font-size: 0.75rem;
     color: var(--ink-soft);
     font-weight: 700;
+  }
+  .empty {
+    stroke: var(--line);
   }
   .today span {
     color: var(--ink);

@@ -42,10 +42,10 @@
     min-width: var(--tap);
     min-height: var(--tap);
     border-radius: var(--radius-full);
-    border: 2px solid #f0d48a;
+    border: 2px solid var(--sun-line);
     background: var(--sun-soft);
     color: var(--ink);
-    box-shadow: 0 3px 0 #e5c36c;
+    box-shadow: 0 3px 0 var(--sun-edge);
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -53,16 +53,16 @@
   }
   .speaker.large {
     border-width: 3px;
-    box-shadow: 0 5px 0 #e5c36c;
+    box-shadow: 0 5px 0 var(--sun-edge);
   }
   @media (hover: hover) {
     .speaker:hover {
-      background: #ffe8a3;
+      background: color-mix(in srgb, var(--sun-soft), var(--sun) 25%);
     }
   }
   .speaker:active {
     transform: translateY(2px);
-    box-shadow: 0 1px 0 #e5c36c;
+    box-shadow: 0 1px 0 var(--sun-edge);
   }
   .playing {
     background: var(--sun);

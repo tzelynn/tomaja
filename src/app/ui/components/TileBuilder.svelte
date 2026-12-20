@@ -195,7 +195,7 @@
   @media (hover: hover) {
     .tile:hover:not(:disabled) {
       border-color: var(--soil);
-      background: #fffaf2;
+      background: var(--cream);
     }
   }
   .tile:active:not(:disabled) {
@@ -223,7 +223,7 @@
     border-radius: var(--radius-full);
     border: none;
     background: var(--leaf-strong);
-    color: var(--white);
+    color: var(--on-accent);
     font-weight: 800;
     font-size: var(--text-m);
     box-shadow: 0 4px 0 #1f532c;
@@ -246,7 +246,7 @@
     place-items: center;
     background: rgba(0, 0, 0, 0.24);
     border: 1.5px solid rgba(255, 255, 255, 0.5);
-    color: var(--white);
+    color: var(--on-accent);
   }
   .check:active:not(:disabled) {
     transform: translateY(3px);

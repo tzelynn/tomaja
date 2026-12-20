@@ -247,7 +247,7 @@
     text-align: center;
     font-size: var(--text-s);
     font-weight: 800;
-    color: var(--leaf-strong);
+    color: var(--leaf-ink);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: var(--space-2);
@@ -312,7 +312,7 @@
     justify-items: center;
     gap: var(--space-2);
     background: var(--sun-soft);
-    border: 2px solid #f5dfa0;
+    border: 2px solid var(--sun-line);
     padding: var(--space-4);
     border-radius: var(--radius-m);
   }

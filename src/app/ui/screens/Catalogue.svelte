@@ -1,8 +1,9 @@
-<!-- Seed catalogue: kana tables, words and grammar, each cell coloured by stage (spec §7.4). -->
+<!-- Seed catalogue: kana tables, words and grammar, each with its own plant, coloured by stage (spec §7.4). -->
 <script lang="ts">
   import type { Item, ItemId, Kana, Script, Vocab } from '../../../shared/content-types';
   import { isWilting, stageOf, STAGES, STAGE_LABELS, type Stage } from '../../engine/stage';
   import { app } from '../../store/progress.svelte';
+  import Plant from '../art/Plant.svelte';
   import ItemDetail from '../components/ItemDetail.svelte';
   import Sheet from '../components/Sheet.svelte';
   import { shouldIgnoreShortcut } from '../keyboard';
@@ -14,7 +15,9 @@
     ['words', 'Words'],
     ['grammar', 'Grammar'],
   ];
-  let tab = $state<Tab>('hira');
+  // A bed on the garden screen links straight to its tab: #/catalogue?tab=words.
+  const asked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab');
+  let tab = $state<Tab>(TABS.some(([k]) => k === asked) ? (asked as Tab) : 'hira');
   let selected = $state<ItemId | null>(null);
   let open = $state(false);
   let tablistEl = $state<HTMLDivElement>();
@@ -135,18 +138,21 @@
   </div>
 
   <ul class="legend" aria-label="Stage colours">
-    {#each STAGES as s}<li><span class="dot st-{s}"></span>{STAGE_LABELS[s]}</li>{/each}
+    {#each STAGES as s}<li><span class="dot st-{s}"><Plant stage={s} size={20} /></span>{STAGE_LABELS[s]}</li>{/each}
   </ul>
 
   {#if !app.allContentLoaded}
     <p class="muted">Opening the catalogue…</p>
   {:else if tables}
+    <div class="kana-layout">
+    <section class="main-table">
     <div class="table" role="grid" aria-label="Characters">
       {#each tables.rows as row}
         <div class="row" role="row">
           {#each row as k}
             {#if k}
               <button class="cell st-{stage(k.id)}" class:wilt={wilt(k.id)} role="gridcell" onclick={() => show(k)} onkeydown={onGridKeydown} aria-label="{k.char} {k.romaji}, {STAGE_LABELS[stage(k.id)]}">
+                {#if stage(k.id) !== 'seed'}<span class="sprig"><Plant stage={stage(k.id)} wilting={wilt(k.id)} size={22} /></span>{/if}
                 <span lang="ja" class="c">{k.char}</span><span class="r">{k.romaji}</span>
               </button>
             {:else}
@@ -156,11 +162,14 @@
         </div>
       {/each}
     </div>
+    </section>
+    <section class="side-tables">
     <h2>Combinations</h2>
     <div class="combos">
       {#each tables.comboRows.flat() as k}
         {#if k}
-          <button class="cell st-{stage(k.id)}" onclick={() => show(k)} aria-label="{k.char} {k.romaji}, {STAGE_LABELS[stage(k.id)]}">
+          <button class="cell st-{stage(k.id)}" class:wilt={wilt(k.id)} onclick={() => show(k)} aria-label="{k.char} {k.romaji}, {STAGE_LABELS[stage(k.id)]}">
+            {#if stage(k.id) !== 'seed'}<span class="sprig"><Plant stage={stage(k.id)} wilting={wilt(k.id)} size={22} /></span>{/if}
             <span lang="ja" class="c">{k.char}</span><span class="r">{k.romaji}</span>
           </button>
         {/if}
@@ -172,12 +181,15 @@
         {#each tables.rules as r}
           {#if r.kind === 'rule'}
             <button class="cell wide st-{stage(r.id)}" onclick={() => show(r)}>
+              {#if stage(r.id) !== 'seed'}<span class="sprig"><Plant stage={stage(r.id)} size={22} /></span>{/if}
               <span lang="ja" class="c">{r.char}</span><span class="r">{r.title}</span>
             </button>
           {/if}
         {/each}
       </div>
     {/if}
+    </section>
+    </div>
   {:else if tab === 'words'}
     {#if groups.length > 1}
       <label class="pick">
@@ -194,10 +206,11 @@
           {g.title}
           <span class="count">{g.words.filter((w) => stage(w.id) !== 'seed').length}/{g.words.length}</span>
         </h2>
-        <ul class="list">
+        <ul class="list cols">
           {#each g.words as w}
             <li>
               <button class="line st-{stage(w.id)}" class:wilt={wilt(w.id)} onclick={() => show(w)}>
+                <span class="pl"><Plant stage={stage(w.id)} wilting={wilt(w.id)} size={34} /></span>
                 <span lang="ja" class="jp">{w.jp}</span>
                 <span class="meaning">{stage(w.id) === 'seed' ? '' : w.meaning}</span>
               </button>
@@ -207,11 +220,12 @@
       </section>
     {/each}
   {:else}
-    <ul class="list">
+    <ul class="list cols">
       {#each grammar as g}
         {#if g.kind === 'grammar'}
           <li>
-            <button class="line st-{stage(g.id)}" onclick={() => show(g)}>
+            <button class="line st-{stage(g.id)}" class:wilt={wilt(g.id)} onclick={() => show(g)}>
+              <span class="pl"><Plant stage={stage(g.id)} wilting={wilt(g.id)} size={34} /></span>
               <span lang="ja" class="jp">{g.title}</span>
             </button>
           </li>
@@ -229,6 +243,43 @@
   .catalogue {
     display: grid;
     gap: var(--space-4);
+  }
+  .tabs {
+    max-width: 560px;
+  }
+  .kana-layout {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .main-table,
+  .side-tables {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  @media (min-width: 1040px) {
+    .kana-layout {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .side-tables {
+      position: sticky;
+      top: var(--space-5);
+    }
+  }
+  .sprig {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    opacity: 0.95;
+  }
+  .pl {
+    flex: none;
+    margin: -6px 0 -4px -6px;
+  }
+  .cols {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
   h1 {
     font-size: var(--text-xl);
@@ -254,7 +305,7 @@
   }
   .tabs button[aria-selected='true'] {
     background: var(--tomato-strong);
-    color: var(--white);
+    color: var(--on-accent);
   }
   .legend {
     list-style: none;
@@ -272,10 +323,11 @@
     gap: 4px;
   }
   .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
   }
   .table {
     display: grid;
@@ -292,7 +344,8 @@
     gap: 6px;
   }
   .cell {
-    min-height: 60px;
+    position: relative;
+    min-height: clamp(60px, 7vw, 76px);
     border-radius: var(--radius-s);
     border: 2px solid transparent;
     display: grid;
@@ -309,7 +362,7 @@
     border-style: dashed;
   }
   .c {
-    font-size: 1.5rem;
+    font-size: clamp(1.5rem, 2.2vw, 1.9rem);
     font-weight: 700;
   }
   .r {
@@ -366,10 +419,14 @@
     border: none;
     border-radius: var(--radius-s);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 0 var(--space-4);
+    gap: var(--space-2);
+    padding: 0 var(--space-4) 0 var(--space-3);
     text-align: left;
+  }
+  .line .meaning {
+    margin-left: auto;
+    text-align: right;
   }
   .jp {
     font-weight: 700;
@@ -379,24 +436,24 @@
     font-size: var(--text-s);
     font-weight: 600;
   }
-  /* stage colours: all keep AA contrast for the ink text */
+  /* stage colours (tokens.css): all keep AA contrast for the ink text */
   .st-seed {
-    background: #f3e9da;
-    color: #6e5c58;
+    background: var(--st-seed);
+    color: var(--ink-soft);
   }
   .st-sprout {
-    background: #e6f2d9;
+    background: var(--st-sprout);
   }
   .st-seedling {
-    background: #c9e6c4;
+    background: var(--st-seedling);
   }
   .st-flowering {
-    background: #ffe8a3;
+    background: var(--st-flowering);
   }
   .st-green {
-    background: #cfe7a6;
+    background: var(--st-green);
   }
   .st-ripe {
-    background: #f9b3a9;
+    background: var(--st-ripe);
   }
 </style>

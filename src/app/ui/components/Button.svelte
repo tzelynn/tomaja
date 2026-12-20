@@ -55,7 +55,7 @@
       filter: brightness(1.04);
     }
     .quiet:hover:not(:disabled) {
-      background: #fffaf3;
+      background: var(--cream);
       border-color: var(--tomato);
     }
   }
@@ -64,7 +64,7 @@
   }
   .primary {
     background: var(--tomato-strong);
-    color: var(--white);
+    color: var(--on-accent);
     box-shadow: 0 4px 0 #95261c;
   }
   .primary:active:not(:disabled) {
@@ -73,7 +73,7 @@
   }
   .leaf {
     background: var(--leaf-strong);
-    color: var(--white);
+    color: var(--on-accent);
     box-shadow: 0 4px 0 #1f532c;
   }
   .leaf:active:not(:disabled) {
@@ -123,7 +123,7 @@
   .leaf .kbd {
     background: rgba(0, 0, 0, 0.24);
     border: 1.5px solid rgba(255, 255, 255, 0.5);
-    color: var(--white);
+    color: var(--on-accent);
   }
   .quiet .kbd,
   .danger .kbd {

@@ -108,7 +108,7 @@
     gap: 3px;
     font-weight: 800;
     font-size: var(--text-s);
-    color: var(--white);
+    color: var(--on-accent);
     background: var(--tomato-strong);
     border-radius: var(--radius-full);
     padding: 3px 10px;

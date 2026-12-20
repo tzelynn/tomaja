@@ -1,10 +1,17 @@
-<!-- Settings: account & sync, new seeds per day, audio, romaji help, credits, delete data (spec §7.6, §8). -->
+<!-- Settings: account & sync, appearance, audio, romaji help, credits, delete data (spec §7.6, §8). -->
 <script lang="ts">
   import { app } from '../../store/progress.svelte';
   import { setAudioEnabled } from '../../audio/play';
   import { playTap, setSfxEnabled } from '../../audio/sfx';
   import { ApiError, createGarden, deleteGarden, openGarden, signOut, syncNow, syncState } from '../../sync/client.svelte';
   import Button from '../components/Button.svelte';
+  import { setThemePref, theme, type ThemePref } from '../theme.svelte';
+
+  const THEMES: { value: ThemePref; label: string }[] = [
+    { value: 'auto', label: 'Auto' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
 
   let mode = $state<'none' | 'new' | 'open'>('none');
   let name = $state('');
@@ -146,7 +153,18 @@
   </section>
 
   <section aria-labelledby="study-h">
-    <h2 id="study-h">Studying</h2>
+    <h2 id="study-h">Preferences</h2>
+    <div class="setting wrap">
+      <span><span id="theme-h">Appearance</span><br /><span id="theme-hint" class="small muted">Auto follows this device</span></span>
+      <div class="segmented" role="radiogroup" aria-labelledby="theme-h" aria-describedby="theme-hint">
+        {#each THEMES as t (t.value)}
+          <label>
+            <input type="radio" name="theme" value={t.value} checked={theme.pref === t.value} onchange={() => setThemePref(t.value)} />
+            <span>{t.label}</span>
+          </label>
+        {/each}
+      </div>
+    </div>
     <label class="setting">
       <span>Pronunciation audio</span>
       <input type="checkbox" role="switch" checked={app.settings.audio} onchange={(e) => setAudio(e.currentTarget.checked)} />
@@ -197,6 +215,7 @@
 
 <style>
   .settings {
+    max-width: 640px;
     display: grid;
     gap: var(--space-5);
   }
@@ -246,6 +265,47 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--tap);
+  }
+  /* On narrow phones the control drops below its label. */
+  .setting.wrap {
+    flex-wrap: wrap;
+    font-weight: 700;
+  }
+  .segmented {
+    display: flex;
+    margin-left: auto;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    background: var(--cream-deep);
+  }
+  .segmented label {
+    position: relative;
+  }
+  .segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .segmented span {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--tap) - 6px);
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-s);
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .segmented input:checked + span {
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 1px 0 rgba(59, 47, 47, 0.12);
+  }
+  .segmented input:focus-visible + span {
+    outline: 3px solid var(--sun);
+    outline-offset: 1px;
   }
   input[type='checkbox'] {
     width: 28px;

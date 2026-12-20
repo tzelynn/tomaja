@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 /** Plays through whatever lesson or review is on screen, answering correctly. */
@@ -36,4 +37,13 @@ export async function playSession(page: Page, opts: { wrongOnce?: boolean } = {}
     }
   }
   throw new Error('session did not finish');
+}
+
+/**
+ * Marks every variety as already celebrated on this device, so the "new variety" dialog does not
+ * cover the garden in tests that are not about it.
+ */
+export async function skipCelebrations(page: Page): Promise<void> {
+  const ids = (JSON.parse(readFileSync(new URL('../../content/varieties.json', import.meta.url), 'utf8')) as { id: string }[]).map((v) => v.id);
+  await page.addInitScript((seen) => localStorage.setItem('tomaja:seen-varieties', JSON.stringify(seen)), ids);
 }
