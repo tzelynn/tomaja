@@ -45,9 +45,11 @@ const LENGTHEN: Record<string, { vowel: number; consonantScale?: number }> = {
   ぎょ: { vowel: 0.3, consonantScale: 1.5 },
   しゅ: { vowel: 0.3, consonantScale: 1.5 },
   にょ: { vowel: 0.3, consonantScale: 1.5 },
+  // The Lingua Libre ず barely had its z; the bare VOICEVOX one cut the vowel off after 0.2 s.
+  ず: { vowel: 0.3 },
 };
 const PADDED_SPEED: Record<string, number> = { きます: 0.9, りょこう: 0.8 };
-const isPadded = (text: string) => /^.[ゃゅょャュョ]$/.test(text) || text in PADDED_SPEED;
+const isPadded = (text: string) => /^.[ゃゅょャュョ]$/.test(text) || text in PADDED_SPEED || text in LENGTHEN;
 
 type Query = { accent_phrases: { moras: { vowel_length: number; consonant_length: number | null }[] }[] } & Record<string, unknown>;
 
