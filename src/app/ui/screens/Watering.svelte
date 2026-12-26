@@ -133,12 +133,12 @@
 
 <svelte:window {onkeydown} />
 
-<SessionShell progress={finished ? 1 : reviewProgress} {mood} label="Watering progress" streak={finished ? 0 : streak}>
+<SessionShell progress={finished ? 1 : reviewProgress} {mood} label="Watering progress" streak={finished ? 0 : streak} step={finished ? -1 : tick}>
   {#if empty}
     <div class="center">
       <Toma mood="idle" size={120} />
       <p>No plants in your garden yet. Plant your first seeds to get started!</p>
-      <div class="actions wide-actions" bind:this={actionsEl}>
+      <div class="actions" bind:this={actionsEl}>
         {#if canPlant}
           <Button wide shortcut="P" onclick={() => go('plant')}>Plant your first seeds</Button>
         {/if}
@@ -171,7 +171,7 @@
           <p class="muted">Roots are getting stronger. Growth shows over the next days.</p>
         {/if}
       {/if}
-      <div class="actions" bind:this={actionsEl}>
+      <div class="dock" bind:this={actionsEl}>
         {#if remainingDue > 0}
           <Button wide variant="leaf" shortcut="W" onclick={() => start()}>Water {remainingDue} more plant{remainingDue === 1 ? '' : 's'}</Button>
           {#if canPlant}
@@ -217,6 +217,7 @@
     justify-items: center;
     text-align: center;
     padding-top: var(--space-7);
+    padding-bottom: var(--dock-pad);
   }
   .summary {
     flex: 1;
@@ -280,13 +281,10 @@
     margin-bottom: var(--space-2);
   }
   .actions {
-    margin-top: auto;
+    width: 100%;
     display: grid;
     gap: var(--space-3);
     padding-top: var(--space-2);
-  }
-  .wide-actions {
-    width: 100%;
   }
   @keyframes stepIn {
     from {

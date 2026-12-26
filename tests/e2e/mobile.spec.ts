@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { skipCelebrations } from './helpers';
 
-/** Narrow phones (iPhone SE 1st gen), common Android, and the default iPhone. */
+/** Narrow phones (iPhone SE 1st gen), common Android, the default iPhone, and what Safari's bars leave of two iPhones. */
 const SIZES = [
   { width: 320, height: 568 },
   { width: 360, height: 740 },
   { width: 390, height: 844 },
+  { width: 375, height: 553 },
+  { width: 390, height: 664 },
 ];
 
 /**
@@ -26,6 +28,12 @@ async function expectFits(page: Page, where: string) {
     return out;
   });
   expect(bad, where).toEqual([]);
+}
+
+/** In a session the page itself must not scroll: pulling it down would refresh the app. */
+async function expectPageStill(page: Page, where: string) {
+  const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  expect(extra, `${where}: page scrolls`).toBeLessThanOrEqual(0);
 }
 
 /** Plants every item as grown and thirsty, so watering asks the hardest (typed, tile) questions. */
@@ -57,7 +65,7 @@ async function seedGrownGarden(page: Page) {
 }
 
 for (const size of SIZES) {
-  test.describe(`${size.width}px phone`, () => {
+  test.describe(`${size.width}x${size.height} phone`, () => {
     test.use({ viewport: size });
     test.beforeEach(({ page }) => skipCelebrations(page));
 
@@ -88,6 +96,10 @@ for (const size of SIZES) {
       await expect(page.getByRole('button', { name: 'Got it' })).toBeVisible();
       await page.waitForTimeout(500);
       await expectFits(page, 'new kana card');
+      await expectPageStill(page, 'new kana card');
+      await expect(page.getByRole('button', { name: 'Got it' })).toBeInViewport({ ratio: 1 });
+      // The dock reaches the bottom edge: nothing shows below it.
+      expect(await page.locator('.dock').evaluate((el) => Math.round(window.innerHeight - el.getBoundingClientRect().bottom))).toBe(0);
     });
 
     test('questions and the romaji box fit the phone', async ({ page }) => {
@@ -103,6 +115,7 @@ for (const size of SIZES) {
         await expect(question.or(done)).toBeVisible();
         if (await done.isVisible()) break;
         await expectFits(page, `question ${i}`);
+        await expectPageStill(page, `question ${i}`);
         if (await romaji.isVisible()) {
           typed++;
           await expect(page.getByRole('button', { name: 'Check' })).toBeInViewport({ ratio: 1 });
@@ -117,8 +130,11 @@ for (const size of SIZES) {
           while (await tiles.count()) await tiles.last().click();
           await expectFits(page, `tiles ${i}`);
           const check = page.getByRole('button', { name: 'Check' });
+          await expect(check, `tiles ${i}`).toBeInViewport({ ratio: 1 });
           if (await check.isEnabled().catch(() => false)) await check.click();
         } else {
+          const answers = page.locator('[aria-label=Answers] button');
+          await expect(answers.last(), `choices ${i}`).toBeInViewport({ ratio: 1 });
           await page.locator('[aria-label=Answers] button:not([data-correct])').first().click();
         }
         const cont = page.getByRole('button', { name: 'Continue' });
@@ -129,6 +145,9 @@ for (const size of SIZES) {
       }
       await expect(done).toBeVisible();
       await expectFits(page, 'summary');
+      await expectPageStill(page, 'summary');
+      for (const b of await page.locator('.dock button').all()) await expect(b).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: test.info().outputPath('summary.png') });
       expect(typed).toBeGreaterThan(0);
     });
   });

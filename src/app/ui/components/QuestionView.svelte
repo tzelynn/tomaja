@@ -294,6 +294,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    padding-bottom: var(--dock-pad);
   }
   .question.answered {
     padding-bottom: 196px;
@@ -319,6 +320,15 @@
     min-height: 152px;
     align-content: center;
     text-align: center;
+  }
+  @media (max-height: 700px) {
+    .question {
+      gap: var(--space-3);
+    }
+    .prompt {
+      padding: var(--space-3) var(--space-4);
+      min-height: 120px;
+    }
   }
   .listen-hint {
     font-size: var(--text-s);

@@ -106,10 +106,12 @@
       >
     {/each}
   </div>
-  <button class="check" disabled={disabled || !chosen.length} onclick={submit}>
-    Check
-    <kbd class="kbd" aria-hidden="true">↵</kbd>
-  </button>
+  <div class="check-bar">
+    <button class="check" disabled={disabled || !chosen.length} onclick={submit}>
+      Check
+      <kbd class="kbd" aria-hidden="true">↵</kbd>
+    </button>
+  </div>
 </div>
 
 <style>
@@ -217,6 +219,15 @@
   .tile:disabled:not(.used) {
     opacity: 0.4;
     box-shadow: none;
+  }
+  /* Stays in view at the bottom of the session's scrolling area when there are many tiles. */
+  .check-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    background: var(--cream);
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
   }
   .check {
     min-height: 52px;

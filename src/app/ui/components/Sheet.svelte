@@ -23,6 +23,7 @@
     margin: auto auto 0;
     width: min(100%, 560px);
     max-height: 88dvh;
+    overscroll-behavior: contain;
     border-radius: var(--radius-m) var(--radius-m) 0 0;
     background: var(--white);
     color: var(--ink);
