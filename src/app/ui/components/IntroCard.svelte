@@ -127,7 +127,7 @@
       </ul>
     {/if}
   </div>
-  <div class="next"><Button wide onclick={proceed} shortcut="↵">Got it</Button></div>
+  <div class="dock"><Button wide onclick={proceed} shortcut="↵">Got it</Button></div>
 </article>
 
 <style>
@@ -270,10 +270,15 @@
     text-decoration: underline;
     min-height: var(--tap);
   }
-  .next {
-    width: 100%;
-    margin-top: auto;
-    padding-top: var(--space-2);
+  @media (max-height: 700px) {
+    .intro,
+    .body {
+      gap: var(--space-2);
+    }
+    .card {
+      padding: var(--space-3) var(--space-4);
+      gap: var(--space-2);
+    }
   }
   @keyframes grow {
     from {

@@ -62,7 +62,7 @@
 
 {#if !failed}
   <div class="stroke-order">
-    <div class="glyphs" style:--size="{size}px">
+    <div class="glyphs" style:--size="min({size}px, 16dvh)">
       {#each chars as c, ci}
         {@const paths = strokes[ci]}
         <div class="glyph" class:small={/[ゃゅょャュョっッ]/.test(c) && chars.length > 1}>
@@ -186,6 +186,17 @@
     background: var(--white);
     font-weight: 700;
     font-size: var(--text-s);
+  }
+  /* Short screens: buttons beside the character instead of below it. */
+  @media (max-height: 700px) {
+    .stroke-order {
+      grid-auto-flow: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .actions {
+      flex-direction: column;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .ink {

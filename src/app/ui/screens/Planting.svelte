@@ -156,12 +156,12 @@
 
 <svelte:window {onkeydown} />
 
-<SessionShell progress={summary ? 1 : lessonProgress} {mood} label="Lesson progress" streak={summary ? 0 : streak}>
+<SessionShell progress={summary ? 1 : lessonProgress} {mood} label="Lesson progress" streak={summary ? 0 : streak} step={tick}>
   {#if nothing}
     <div class="center">
       <Toma mood="sleepy" size={120} />
       <p>Every seed is planted. Your garden is full!</p>
-      <div class="actions wide-actions" bind:this={actionsEl}>
+      <div class="actions" bind:this={actionsEl}>
         {#if canWater}
           <Button wide variant="leaf" shortcut="W" onclick={() => go('water')}>{waterLabel}</Button>
         {/if}
@@ -204,7 +204,7 @@
           {#if summary.unlocked.length > 12}<p class="muted">and {summary.unlocked.length - 12} more</p>{/if}
         </div>
       {/if}
-      <div class="actions" bind:this={actionsEl}>
+      <div class="dock" bind:this={actionsEl}>
         {#if canPlantMore}
           <Button wide shortcut="P" onclick={() => start()}>Plant another packet</Button>
           {#if canWater}
@@ -258,6 +258,7 @@
     justify-items: center;
     text-align: center;
     padding-top: var(--space-7);
+    padding-bottom: var(--dock-pad);
   }
   .summary {
     flex: 1;
@@ -340,13 +341,10 @@
     font-size: var(--text-l);
   }
   .actions {
-    margin-top: auto;
+    width: 100%;
     display: grid;
     gap: var(--space-3);
     padding-top: var(--space-2);
-  }
-  .wide-actions {
-    width: 100%;
   }
   @keyframes stepIn {
     from {

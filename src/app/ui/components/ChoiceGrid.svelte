@@ -149,6 +149,16 @@
       transform: translateX(3px);
     }
   }
+  /* Short screens: four stacked answers still fit under a sentence. */
+  @media (max-height: 700px) {
+    .grid {
+      gap: var(--space-2);
+    }
+    .grid.long .opt {
+      min-height: 56px;
+      padding-block: var(--space-2);
+    }
+  }
   @media (hover: none) {
     .key {
       display: none;
